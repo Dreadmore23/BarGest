@@ -28,6 +28,13 @@
             <version>6.2.15</version>
         </dependency>
 
+        <!-- Biblioteca para procesar peticiones y respuestas JSON -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.13.2</version>
+        </dependency>
+
         <!-- Conexión JDBC con MySQL -->
         <dependency>
             <groupId>com.mysql</groupId>

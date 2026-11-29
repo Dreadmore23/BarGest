@@ -1,0 +1,2373 @@
+{
+  "info": {
+    "_postman_id": "624b81c9-4fb3-461a-93c5-1c4029210ce4",
+    "name": "BarberGest - API Proyecto",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60479395",
+    "_collection_link": "https://go.postman.co/collection/60479395-624b81c9-4fb3-461a-93c5-1c4029210ce4?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "01 — Consultar todos los clientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/clientes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "clientes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Registrar cliente",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"Cliente Prueba API\",\r\n    \"telefono\": \"3000001234\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/clientes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "clientes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 — Consultar un cliente por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/clientes/9",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "clientes",
+                "9"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Actualizar cliente",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"Cliente API Actualizado\",\r\n    \"telefono\": \"3000005678\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/clientes/9",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "clientes",
+                "9"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 - Eliminar cliente",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/clientes/9",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "clientes",
+                "9"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 — Consultar cliente eliminado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/clientes/9",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "clientes",
+                "9"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07 — Campos vacíos",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"\",\r\n    \"telefono\": \"\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/clientes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "clientes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08 — ID inválido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/clientes/abc",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "clientes",
+                "abc"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "09 — Actualizar cliente inexistente",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"Cliente Inexistente\",\r\n    \"telefono\": \"3000000000\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/clientes/9",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "clientes",
+                "9"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10 — Eliminar cliente inexistente",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/clientes/9",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "clientes",
+                "9"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11 — JSON incorrecto",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"Cliente Prueba\"\r\n    \"telefono\": \"3000000000\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/clientes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "clientes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12 — Formato no admitido",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "Cliente prueba de formato",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/clientes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "clientes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13 — Preparar los datos",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/clientes/10",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "clientes",
+                "10"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Barbero",
+      "item": [
+        {
+          "name": "1. Listar barberos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/barberos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "barberos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Registrar barbero",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"Barbero Prueba API\",\r\n    \"telefono\": \"3100001234\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/barberos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "barberos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Consultar barbero por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/barberos/5",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "barberos",
+                "5"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Actualizar barbero",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"Barbero API Actualizado\",\r\n    \"telefono\": \"3100005678\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/barberos/5",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "barberos",
+                "5"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 - Eliminar barbero",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/barberos/5",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "barberos",
+                "5"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Consultar barbero eliminado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/barberos/5",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "barberos",
+                "5"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07 - Campos vacios",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"\",\r\n    \"telefono\": \"\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/barberos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "barberos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08 - ID invalido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/barberos/abc",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "barberos",
+                "abc"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "09 - Actualizar barbero inexistente",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"Barbero Inexistente\",\r\n    \"telefono\": \"3100000000\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/barberos/5",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "barberos",
+                "5"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10 - Eliminar barbero inexistente",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/barberos/5",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "barberos",
+                "5"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11 - JSON incorrecto",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nombre\": \"Barbero Prueba\"\r\n    \"telefono\": \"3100000000\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/barberos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "barberos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12 - Formato no admitido",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/barberos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "barberos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13 - Restriccion clave foranea",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/barberos/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "barberos",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Servicios",
+      "item": [
+        {
+          "name": "01 - Listar servicios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/servicios",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "servicios"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 200. "
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Registrar servicio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"Servicio Prueba API\",\n    \"descripcion\": \"Servicio ficticio para pruebas\",\n    \"duracion\": 30,\n    \"precio\": 20000.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/servicios",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "servicios"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 201. "
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Consultar servicio por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/servicios/6",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "servicios",
+                "6"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 200. Reemplazar ID_SERVICIO por el ID del servicio ficticio creado en la prueba 02; en las pruebas 06, 09 y 10 usar ese mismo ID después de eliminarlo."
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Actualizar servicio",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"Servicio API Actualizado\",\n    \"descripcion\": \"Descripcion actualizada\",\n    \"duracion\": 40,\n    \"precio\": 25000.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/servicios/6",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "servicios",
+                "6"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 200. Reemplazar ID_SERVICIO por el ID del servicio ficticio creado en la prueba 02; en las pruebas 06, 09 y 10 usar ese mismo ID después de eliminarlo."
+          },
+          "response": []
+        },
+        {
+          "name": "05 - Eliminar servicio",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/servicios/6",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "servicios",
+                "6"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 204. Reemplazar ID_SERVICIO por el ID del servicio ficticio creado en la prueba 02; en las pruebas 06, 09 y 10 usar ese mismo ID después de eliminarlo."
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Consultar servicio eliminado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/servicios/6",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "servicios",
+                "6"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 404. Reemplazar ID_SERVICIO por el ID del servicio ficticio creado en la prueba 02; en las pruebas 06, 09 y 10 usar ese mismo ID después de eliminarlo."
+          },
+          "response": []
+        },
+        {
+          "name": "07 - Campos vacios",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"\",\n    \"descripcion\": \"Servicio ficticio para pruebas\",\n    \"duracion\": 30,\n    \"precio\": 20000.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/servicios",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "servicios"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 400. "
+          },
+          "response": []
+        },
+        {
+          "name": "08 - ID invalido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/servicios/abc",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "servicios",
+                "abc"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 400. "
+          },
+          "response": []
+        },
+        {
+          "name": "09 - Actualizar servicio inexistente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"Servicio API Actualizado\",\n    \"descripcion\": \"Descripcion actualizada\",\n    \"duracion\": 40,\n    \"precio\": 25000.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/servicios/6",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "servicios",
+                "6"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 404. Reemplazar ID_SERVICIO por el ID del servicio ficticio creado en la prueba 02; en las pruebas 06, 09 y 10 usar ese mismo ID después de eliminarlo."
+          },
+          "response": []
+        },
+        {
+          "name": "10 - Eliminar servicio inexistente",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/servicios/6",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "servicios",
+                "6"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 404. Reemplazar ID_SERVICIO por el ID del servicio ficticio creado en la prueba 02; en las pruebas 06, 09 y 10 usar ese mismo ID después de eliminarlo."
+          },
+          "response": []
+        },
+        {
+          "name": "11 - JSON incorrecto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"Servicio Prueba\"\n    \"duracion\": 30,\n    \"precio\": 20000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/servicios",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "servicios"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 400. "
+          },
+          "response": []
+        },
+        {
+          "name": "12 - Formato no admitido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "Servicio prueba de formato",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/servicios",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "servicios"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 415. "
+          },
+          "response": []
+        },
+        {
+          "name": "13 - Restriccion clave foranea",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/servicios/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "servicios",
+                "1"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 409. Reemplazar ID_SERVICIO_CON_CITA por el ID de un servicio de prueba asociado a una cita."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Citas",
+      "item": [
+        {
+          "name": "01 - Listar citas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 200. "
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Registrar cita",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 1,\n    \"idBarbero\": 1,\n    \"idServicio\": 1,\n    \"fecha\": \"2027-01-15\",\n    \"hora\": \"10:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 201. Sustituir los tres ID 0 por ID existentes. Elegir fecha y hora libres."
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Consultar cita por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/7",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "7"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 200. "
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Actualizar cita",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 1,\n    \"idBarbero\": 1,\n    \"idServicio\": 2,\n    \"fecha\": \"2027-01-15\",\n    \"hora\": \"11:00:00\",\n    \"estado\": \"PROGRAMADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/7",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "7"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 200. Usar los ID reales y una hora libre."
+          },
+          "response": []
+        },
+        {
+          "name": "05 - Cita duplicada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 1,\n    \"idBarbero\": 1,\n    \"idServicio\": 2,\n    \"fecha\": \"2027-01-15\",\n    \"hora\": \"11:00:00\",\n    \"estado\": \"PROGRAMADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 409. Usar los mismos ID, fecha y hora que la cita actualizada."
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Estado invalido",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 1,\n    \"idBarbero\": 1,\n    \"idServicio\": 2,\n    \"fecha\": \"2027-01-15\",\n    \"hora\": \"11:00:00\",\n    \"estado\": \"PENDIENTE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/ID_CITA",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "ID_CITA"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 400. Usar la cita programada creada en la prueba 02 y los ID relacionados reales."
+          },
+          "response": []
+        },
+        {
+          "name": "07 - Cancelar cita",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/7/cancelar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "7",
+                "cancelar"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 200. "
+          },
+          "response": []
+        },
+        {
+          "name": "08 - Consultar cita cancelada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/7",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "7"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 200. Comprobar estado CANCELADA."
+          },
+          "response": []
+        },
+        {
+          "name": "09 - Reutilizar horario liberado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 2,\n    \"idBarbero\": 1,\n    \"idServicio\": 1,\n    \"fecha\": \"2027-01-15\",\n    \"hora\": \"11:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 201. Usar los mismos datos, fecha y hora de la cita cancelada. Consultar el listado para identificar esta segunda cita y eliminarla manualmente con DELETE antes de continuar; conservar la primera cita cancelada."
+          },
+          "response": []
+        },
+        {
+          "name": "10 - Cancelar cita nuevamente",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/9/cancelar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "9",
+                "cancelar"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 409. "
+          },
+          "response": []
+        },
+        {
+          "name": "11 - Actualizar cita cancelada",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 2,\n    \"idBarbero\": 1,\n    \"idServicio\": 1,\n    \"fecha\": \"2027-01-15\",\n    \"hora\": \"11:00:00\",\n    \"estado\": \"PROGRAMADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/9",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "9"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 409. Usar ID relacionados reales."
+          },
+          "response": []
+        },
+        {
+          "name": "12 - Eliminar cita",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/9",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "9"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 204. Solo eliminar la cita creada en esta prueba."
+          },
+          "response": []
+        },
+        {
+          "name": "13 - Consultar cita eliminada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/ID_CITA",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "ID_CITA"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 404. "
+          },
+          "response": []
+        },
+        {
+          "name": "14 - Campos vacios",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 0,\n    \"idBarbero\": 0,\n    \"idServicio\": 0,\n    \"fecha\": \"\",\n    \"hora\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 400. "
+          },
+          "response": []
+        },
+        {
+          "name": "15 - ID invalido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/abc",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "abc"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 400. "
+          },
+          "response": []
+        },
+        {
+          "name": "16 - Actualizar cita inexistente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 0,\n    \"idBarbero\": 0,\n    \"idServicio\": 0,\n    \"fecha\": \"2027-01-15\",\n    \"hora\": \"11:00:00\",\n    \"estado\": \"PROGRAMADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/9",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "9"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 404. Usar ID de cita eliminada y los ID relacionados reales."
+          },
+          "response": []
+        },
+        {
+          "name": "17 - Eliminar cita inexistente",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/ID_CITA",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "ID_CITA"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 404. "
+          },
+          "response": []
+        },
+        {
+          "name": "18 - JSON incorrecto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 1\n    \"idBarbero\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 400. "
+          },
+          "response": []
+        },
+        {
+          "name": "19 - Formato no admitido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "Cita prueba de formato",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 415. "
+          },
+          "response": []
+        },
+        {
+          "name": "20 - Fecha invalida",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 0,\n    \"idBarbero\": 0,\n    \"idServicio\": 0,\n    \"fecha\": \"2027-02-30\",\n    \"hora\": \"10:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 400. Usar ID relacionados reales."
+          },
+          "response": []
+        },
+        {
+          "name": "21 - Hora invalida",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 0,\n    \"idBarbero\": 0,\n    \"idServicio\": 0,\n    \"fecha\": \"2027-01-15\",\n    \"hora\": \"25:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 400. Usar ID relacionados reales."
+          },
+          "response": []
+        },
+        {
+          "name": "22 - Cliente inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 0,\n    \"idBarbero\": 0,\n    \"idServicio\": 0,\n    \"fecha\": \"2027-01-15\",\n    \"hora\": \"10:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas"
+              ]
+            },
+            "description": "Resultado esperado: HTTP 409. Usar un ID positivo de cliente inexistente y un barbero y servicio existentes; elegir horario libre."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Historial",
+      "item": [
+        {
+          "name": "01 - Listar historial",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/historial",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "historial"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Historial por cliente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/historial?idCliente=ID_CLIENTE",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "historial"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": "ID_CLIENTE"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Filtrar realizadas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/historial?estado=REALIZADA",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "historial"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "REALIZADA"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Filtrar canceladas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/historial?estado=CANCELADA",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "historial"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "CANCELADA"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 - ID invalido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/historial?idCliente=abc",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "historial"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Estado no permitido en historial",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/historial?estado=PROGRAMADA",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "historial"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "PROGRAMADA"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Disponibilidad",
+      "item": [
+        {
+          "name": "01 - Consultar horario libre",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/disponibilidad?idBarbero=ID_BARBERO&idServicio=ID_SERVICIO&fecha=2027-01-20&hora=10:00:00",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "disponibilidad"
+              ],
+              "query": [
+                {
+                  "key": "idBarbero",
+                  "value": "ID_BARBERO"
+                },
+                {
+                  "key": "idServicio",
+                  "value": "ID_SERVICIO"
+                },
+                {
+                  "key": "fecha",
+                  "value": "2027-01-20"
+                },
+                {
+                  "key": "hora",
+                  "value": "10:00:00"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Registrar cita base",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 0,\n    \"idBarbero\": 0,\n    \"idServicio\": 0,\n    \"fecha\": \"2027-01-20\",\n    \"hora\": \"10:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Consultar horario ocupado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/disponibilidad?idBarbero=ID_BARBERO&idServicio=ID_SERVICIO&fecha=2027-01-20&hora=10:00:00",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "disponibilidad"
+              ],
+              "query": [
+                {
+                  "key": "idBarbero",
+                  "value": "ID_BARBERO"
+                },
+                {
+                  "key": "idServicio",
+                  "value": "ID_SERVICIO"
+                },
+                {
+                  "key": "fecha",
+                  "value": "2027-01-20"
+                },
+                {
+                  "key": "hora",
+                  "value": "10:00:00"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Consultar horario solapado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/disponibilidad?idBarbero=ID_BARBERO&idServicio=ID_SERVICIO&fecha=2027-01-20&hora=10:15:00",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "disponibilidad"
+              ],
+              "query": [
+                {
+                  "key": "idBarbero",
+                  "value": "ID_BARBERO"
+                },
+                {
+                  "key": "idServicio",
+                  "value": "ID_SERVICIO"
+                },
+                {
+                  "key": "fecha",
+                  "value": "2027-01-20"
+                },
+                {
+                  "key": "hora",
+                  "value": "10:15:00"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 - Registrar cita solapada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 0,\n    \"idBarbero\": 0,\n    \"idServicio\": 0,\n    \"fecha\": \"2027-01-20\",\n    \"hora\": \"10:15:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Registrar cita contigua",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 0,\n    \"idBarbero\": 0,\n    \"idServicio\": 0,\n    \"fecha\": \"2027-01-20\",\n    \"hora\": \"10:30:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07 - Reprogramar cita con conflicto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 0,\n    \"idBarbero\": 0,\n    \"idServicio\": 0,\n    \"fecha\": \"2027-01-20\",\n    \"hora\": \"10:15:00\",\n    \"estado\": \"PROGRAMADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/ID_CITA_CONTIGUA",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "ID_CITA_CONTIGUA"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08 - Cancelar cita base",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/ID_CITA_BASE/cancelar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "ID_CITA_BASE",
+                "cancelar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "09 - Consultar horario liberado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/disponibilidad?idBarbero=ID_BARBERO&idServicio=ID_SERVICIO&fecha=2027-01-20&hora=10:00:00",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "disponibilidad"
+              ],
+              "query": [
+                {
+                  "key": "idBarbero",
+                  "value": "ID_BARBERO"
+                },
+                {
+                  "key": "idServicio",
+                  "value": "ID_SERVICIO"
+                },
+                {
+                  "key": "fecha",
+                  "value": "2027-01-20"
+                },
+                {
+                  "key": "hora",
+                  "value": "10:00:00"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10 - Hora invalida",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/disponibilidad?idBarbero=ID_BARBERO&idServicio=ID_SERVICIO&fecha=2027-01-20&hora=25:00:00",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "disponibilidad"
+              ],
+              "query": [
+                {
+                  "key": "idBarbero",
+                  "value": "ID_BARBERO"
+                },
+                {
+                  "key": "idServicio",
+                  "value": "ID_SERVICIO"
+                },
+                {
+                  "key": "fecha",
+                  "value": "2027-01-20"
+                },
+                {
+                  "key": "hora",
+                  "value": "25:00:00"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11 - ID invalido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/disponibilidad?idBarbero=abc&idServicio=ID_SERVICIO&fecha=2027-01-20&hora=10:00:00",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "disponibilidad"
+              ],
+              "query": [
+                {
+                  "key": "idBarbero",
+                  "value": "abc"
+                },
+                {
+                  "key": "idServicio",
+                  "value": "ID_SERVICIO"
+                },
+                {
+                  "key": "fecha",
+                  "value": "2027-01-20"
+                },
+                {
+                  "key": "hora",
+                  "value": "10:00:00"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12 - Eliminar cita contigua de prueba",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/ID_CITA_CONTIGUA",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "ID_CITA_CONTIGUA"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13 - Eliminar cita base de prueba",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/barbergest/api/citas/ID_CITA_BASE",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "barbergest",
+                "api",
+                "citas",
+                "ID_CITA_BASE"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

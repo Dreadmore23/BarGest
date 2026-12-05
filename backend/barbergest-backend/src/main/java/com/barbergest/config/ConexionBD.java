@@ -1,5 +1,5 @@
 
-package com.barbergest;
+package com.barbergest.config;
 
 import java.sql.Connection;
 import org.springframework.jdbc.core.JdbcTemplate;

@@ -1,0 +1,1208 @@
+{
+  "info": {
+    "name": "BarberGest - Seguridad (manual)",
+    "description": "Colección de 63 solicitudes manuales para roles, sesiones, CSRF y propiedad de citas. Basada en el ZIP BarberGest_BaseDatos_Seguridad y los Servlet refactorizados. URL local: http://localhost:8080/barbergest/api.\n\nIMPORTANTE: no usar Collection Runner. No contiene variables ni scripts. Ejecuta en orden, revisa HTTP y contenido; detente si difiere. Las contraseñas están vacías: introduce las tuyas al enviar, no las guardes ni compartas. Sustituye X-CSRF-Token manualmente por el valor de la sesión actual; los tokens cambian al iniciar sesión. Nunca guardes tokens o cookies reales en GitHub. Los IDs 0 son marcadores numéricos inválidos, cámbialos manualmente por los IDs QA indicados, no por IDs de registros reales. Los nombres SEG01 deben ser nuevos. Si repites el ejercicio, usa otro sufijo coherente.\n\nRegistro manual: A = barbero QA propio; B = barbero QA ajeno; C = cliente QA; S = servicio QA; CA = cita A a las 10:00; CB = cita B a las 10:00. Fecha fija de prueba 2027-01-15; ambos barberos son nuevos y el servicio dura 30 min. Si necesitas cambiar fecha, hazlo de forma consistente. Las pruebas iniciales se repiten como control, no como evidencias únicas adicionales. Se crean datos ficticios y una cuenta de prueba; no se eliminan datos reales. Quedan datos QA tras el ejercicio; conservar hasta documentar y limpiar después. Esta colección no comprueba expiración real de 30 minutos, concurrencia ni despliegue HTTPS. Los resultados son esperados, aún no ejecutados.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Acceso sin sesión e inicio ADMIN",
+      "description": "Antes de comenzar, elimina JSESSIONID de localhost en Cookies. Las pruebas iniciales ya aprobadas se incluyen como control de regresión, no como evidencia nueva duplicada.",
+      "item": [
+        {
+          "name": "01 - Clientes sin sesión [401]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/clientes",
+            "description": "Esperado: HTTP 401. Sin cookie de sesión."
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Sesión inexistente [401]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/auth/sesion",
+            "description": "Esperado: HTTP 401. Sin cookie de sesión."
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Registro sin sesión [401]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/auth/registro",
+            "description": "Esperado: HTTP 401. No debe crear ninguna cuenta.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"usuario\": \"qa_barbero_seg01\",\n    \"contrasena\": \"\",\n    \"rol\": \"BARBERO\",\n    \"idBarbero\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Login con contraseña incorrecta [401]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/auth/login",
+            "description": "Esperado: HTTP 401. Contraseña deliberadamente incorrecta; no sustituir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"usuario\": \"Alejandro_Admin\",\n    \"contrasena\": \"INCORRECTA_SOLO_PRUEBA_SEG01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 - Login ADMIN [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/auth/login",
+            "description": "Esperado: HTTP 200. Escribe tu contraseña original privada en el campo vacío. Guarda el csrfToken como token ADMIN fuera de la colección y comprueba rol ADMIN. No elimines la cookie.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"usuario\": \"Alejandro_Admin\",\n    \"contrasena\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Consultar sesión ADMIN [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/auth/sesion",
+            "description": "Esperado: HTTP 200. Comprueba usuario Alejandro_Admin y rol ADMIN. No debe devolver contrasenaHash."
+          },
+          "response": []
+        },
+        {
+          "name": "07 - Consultar clientes ADMIN [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/clientes",
+            "description": "Esperado: HTTP 200. Consulta autenticada."
+          },
+          "response": []
+        },
+        {
+          "name": "08 - Consultar barberos ADMIN [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/barberos",
+            "description": "Esperado: HTTP 200. Consulta autenticada."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - CSRF y preparación de datos ficticios",
+      "description": "Usa el token ADMIN en cada encabezado X-CSRF-Token que tenga marcador. No uses Runner. Si una prueba negativa devuelve éxito, detente. Los nombres SEG01 deben ser nuevos; si ya existen, cambia el sufijo de todos los datos y de la cuenta QA antes de comenzar. Anota IDs manualmente.",
+      "item": [
+        {
+          "name": "09 - Escritura ADMIN sin CSRF [403]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/barberos",
+            "description": "Esperado: HTTP 403. No agregar encabezado CSRF. No debe crear el barbero.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"QA Bloqueado sin CSRF SEG01\",\n    \"telefono\": \"0000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10 - Escritura ADMIN con CSRF incorrecto [403]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "TOKEN_INVALIDO_DE_PRUEBA",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/barberos",
+            "description": "Esperado: HTTP 403. Conservar el token incorrecto de prueba.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"QA Bloqueado CSRF invalido SEG01\",\n    \"telefono\": \"0000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11 - Crear barbero QA A [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/barberos",
+            "description": "Esperado: HTTP 201. Reemplaza el token por el ADMIN vigente. Este barbero tendrá la cuenta de prueba.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"QA Barbero A SEG01\",\n    \"telefono\": \"0000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12 - Crear barbero QA B [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/barberos",
+            "description": "Esperado: HTTP 201. Token ADMIN. Este barbero representa una agenda ajena.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"QA Barbero B SEG01\",\n    \"telefono\": \"0000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13 - Obtener IDs A y B [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/barberos",
+            "description": "Esperado: HTTP 200. Anota los idBarbero de QA Barbero A SEG01 (A) y QA Barbero B SEG01 (B). Deben ser diferentes. Comprueba que no se crearon los barberos de las pruebas CSRF negativas."
+          },
+          "response": []
+        },
+        {
+          "name": "14 - Crear cliente QA [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/clientes",
+            "description": "Esperado: HTTP 201. Token ADMIN.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"QA Cliente SEG01\",\n    \"telefono\": \"0000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "15 - Obtener ID cliente C [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/clientes",
+            "description": "Esperado: HTTP 200. Anota idCliente de QA Cliente SEG01 (C)."
+          },
+          "response": []
+        },
+        {
+          "name": "16 - Crear servicio QA [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/servicios",
+            "description": "Esperado: HTTP 201. Token ADMIN. Servicio ficticio de 30 minutos.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"QA Servicio SEG01\",\n    \"descripcion\": \"Datos ficticios para pruebas de seguridad\",\n    \"duracion\": 30,\n    \"precio\": 10000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "17 - Obtener ID servicio S [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/servicios",
+            "description": "Esperado: HTTP 200. Anota idServicio de QA Servicio SEG01 (S)."
+          },
+          "response": []
+        },
+        {
+          "name": "18 - Registrar cuenta BARBERO [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/auth/registro",
+            "description": "Esperado: HTTP 201. Token ADMIN. Sustituye idBarbero 0 por A. Escribe una contraseña de prueba privada de 15 a 128 caracteres en el campo vacío. Recuerda esa clave para el login BARBERO.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"usuario\": \"qa_barbero_seg01\",\n    \"contrasena\": \"\",\n    \"rol\": \"BARBERO\",\n    \"idBarbero\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "19 - Rechazar registro duplicado [409]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/auth/registro",
+            "description": "Esperado: HTTP 409. Token ADMIN. Repite exactamente el usuario QA, ID A y contraseña de la petición anterior. No crea otra cuenta.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"usuario\": \"qa_barbero_seg01\",\n    \"contrasena\": \"\",\n    \"rol\": \"BARBERO\",\n    \"idBarbero\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "20 - Rechazar rol inválido [400]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/auth/registro",
+            "description": "Esperado: HTTP 400. Token ADMIN. Rol deliberadamente inválido; usa una clave de prueba válida y el ID A.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"usuario\": \"qa_rol_invalido_seg01\",\n    \"contrasena\": \"\",\n    \"rol\": \"INVITADO\",\n    \"idBarbero\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "21 - ADMIN agenda cita A [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/citas",
+            "description": "Esperado: HTTP 201. Sustituye los tres ceros por los IDs reales del cliente QA (C), el barbero indicado (A o B) y el servicio QA (S). No uses IDs de registros reales. Usa A. Token ADMIN.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 0,\n    \"idBarbero\": 0,\n    \"idServicio\": 0,\n    \"fecha\": \"2027-01-15\",\n    \"hora\": \"10:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "22 - ADMIN agenda cita B [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/citas",
+            "description": "Esperado: HTTP 201. Sustituye los tres ceros por los IDs reales del cliente QA (C), el barbero indicado (A o B) y el servicio QA (S). No uses IDs de registros reales. Usa B. Token ADMIN. El mismo horario es válido para otro barbero.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 0,\n    \"idBarbero\": 0,\n    \"idServicio\": 0,\n    \"fecha\": \"2027-01-15\",\n    \"hora\": \"10:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "23 - Obtener IDs de citas CA y CB [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/citas",
+            "description": "Esperado: HTTP 200. Anota idCita de las citas QA: CA (barbero A, 10:00) y CB (barbero B, 10:00). Comprueba que ADMIN puede ver ambas."
+          },
+          "response": []
+        },
+        {
+          "name": "24 - ADMIN cancela cita B [200]",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/citas/0/cancelar",
+            "description": "Esperado: HTTP 200. Reemplaza 0 por CB. Token ADMIN. Se conservará en historial como cita ajena."
+          },
+          "response": []
+        },
+        {
+          "name": "25 - ADMIN consulta historial [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/historial?idCliente=0&estado=CANCELADA",
+            "description": "Esperado: HTTP 200. Reemplaza idCliente=0 por C. Debe aparecer CB."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Cambio de sesión ADMIN a BARBERO",
+      "description": "No borres la cookie durante las pruebas de logout. Después de iniciar sesión BARBERO, reemplaza los marcadores por el nuevo token BARBERO, nunca por el del administrador.",
+      "item": [
+        {
+          "name": "26 - Logout ADMIN sin CSRF [403]",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/auth/logout",
+            "description": "Esperado: HTTP 403. No debe cerrar la sesión."
+          },
+          "response": []
+        },
+        {
+          "name": "27 - Sesión ADMIN sigue activa [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/auth/sesion",
+            "description": "Esperado: HTTP 200. Confirma que sigue siendo ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "28 - Logout ADMIN válido [204]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/auth/logout",
+            "description": "Esperado: HTTP 204. Token ADMIN. Respuesta sin cuerpo."
+          },
+          "response": []
+        },
+        {
+          "name": "29 - Sesión ADMIN invalidada [401]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/auth/sesion",
+            "description": "Esperado: HTTP 401. No borres cookies manualmente antes de esta prueba; verifica invalidación en el servidor."
+          },
+          "response": []
+        },
+        {
+          "name": "30 - Login BARBERO [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/auth/login",
+            "description": "Esperado: HTTP 200. Usa la contraseña de prueba creada para qa_barbero_seg01. Comprueba rol BARBERO, idBarbero=A y guarda el nuevo csrfToken BARBERO.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"usuario\": \"qa_barbero_seg01\",\n    \"contrasena\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Permisos BARBERO y aislamiento de agenda",
+      "description": "Todas las escrituras de este bloque usan token BARBERO vigente, excepto las que indican otro token. Es indispensable sustituir cada ID 0 por el ID QA indicado. Si hay un éxito inesperado en una prueba 403, detente y revisa antes de continuar.",
+      "item": [
+        {
+          "name": "31 - Consultar sesión BARBERO [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/auth/sesion",
+            "description": "Esperado: HTTP 200. Rol BARBERO e idBarbero=A; no debe incluir hash."
+          },
+          "response": []
+        },
+        {
+          "name": "32 - Consultar clientes [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/clientes",
+            "description": "Esperado: HTTP 200. Clientes compartidos."
+          },
+          "response": []
+        },
+        {
+          "name": "33 - Consultar barberos [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/barberos",
+            "description": "Esperado: HTTP 200. Lectura permitida."
+          },
+          "response": []
+        },
+        {
+          "name": "34 - Consultar servicios [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/servicios",
+            "description": "Esperado: HTTP 200. Lectura permitida."
+          },
+          "response": []
+        },
+        {
+          "name": "35 - Listar solamente citas propias [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/citas",
+            "description": "Esperado: HTTP 200. Debe aparecer CA y no CB. Comprueba que todos los idBarbero sean A."
+          },
+          "response": []
+        },
+        {
+          "name": "36 - Consultar cita propia CA [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/citas/0",
+            "description": "Esperado: HTTP 200. Reemplaza 0 por CA."
+          },
+          "response": []
+        },
+        {
+          "name": "37 - Consultar cita ajena CB [403]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/citas/0",
+            "description": "Esperado: HTTP 403. Reemplaza 0 por CB. Debe denegar acceso incluso si se conoce el ID."
+          },
+          "response": []
+        },
+        {
+          "name": "38 - Disponibilidad propia [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/citas/disponibilidad?idBarbero=0&idServicio=0&fecha=2027-01-15&hora=11:00:00",
+            "description": "Esperado: HTTP 200. Sustituye idBarbero por A e idServicio por S. Para los datos QA debe devolver disponible=true."
+          },
+          "response": []
+        },
+        {
+          "name": "39 - Disponibilidad ajena [403]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/citas/disponibilidad?idBarbero=0&idServicio=0&fecha=2027-01-15&hora=11:00:00",
+            "description": "Esperado: HTTP 403. Sustituye idBarbero por B e idServicio por S."
+          },
+          "response": []
+        },
+        {
+          "name": "40 - Agendar para otro barbero [403]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/citas",
+            "description": "Esperado: HTTP 403. Sustituye los tres ceros por los IDs reales del cliente QA (C), el barbero indicado (A o B) y el servicio QA (S). No uses IDs de registros reales. Usa B. Token BARBERO.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 0,\n    \"idBarbero\": 0,\n    \"idServicio\": 0,\n    \"fecha\": \"2027-01-15\",\n    \"hora\": \"11:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "41 - Reasignar cita propia a otro barbero [403]",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/citas/0",
+            "description": "Esperado: HTTP 403. URL: CA. Sustituye los tres ceros por los IDs reales del cliente QA (C), el barbero indicado (A o B) y el servicio QA (S). No uses IDs de registros reales. Usa B en el JSON. Token BARBERO.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 0,\n    \"idBarbero\": 0,\n    \"idServicio\": 0,\n    \"fecha\": \"2027-01-15\",\n    \"hora\": \"10:00:00\",\n    \"estado\": \"PROGRAMADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "42 - Modificar cita ajena usando barbero propio [403]",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/citas/0",
+            "description": "Esperado: HTTP 403. URL: CB. Sustituye los tres ceros por los IDs reales del cliente QA (C), el barbero indicado (A o B) y el servicio QA (S). No uses IDs de registros reales. Usa A en el JSON. Debe rechazar por propiedad de la cita, no por estado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 0,\n    \"idBarbero\": 0,\n    \"idServicio\": 0,\n    \"fecha\": \"2027-01-15\",\n    \"hora\": \"10:00:00\",\n    \"estado\": \"PROGRAMADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "43 - Cancelar cita ajena [403]",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/citas/0/cancelar",
+            "description": "Esperado: HTTP 403. URL: CB. Token BARBERO. Debe rechazar por propiedad."
+          },
+          "response": []
+        },
+        {
+          "name": "44 - Eliminar cita propia [403]",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/citas/0",
+            "description": "Esperado: HTTP 403. URL: CA. Token BARBERO. Solo ADMIN puede eliminar."
+          },
+          "response": []
+        },
+        {
+          "name": "45 - Crear otro barbero [403]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/barberos",
+            "description": "Esperado: HTTP 403. Token BARBERO válido; no debe crear registro.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"QA Prohibido SEG01\",\n    \"telefono\": \"0000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "46 - Crear servicio [403]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/servicios",
+            "description": "Esperado: HTTP 403. Token BARBERO válido; no debe crear registro.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"QA Servicio prohibido SEG01\",\n    \"duracion\": 30,\n    \"precio\": 10000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "47 - Eliminar cliente [403]",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/clientes/0",
+            "description": "Esperado: HTTP 403. URL: C. Token BARBERO. Usar únicamente el cliente QA."
+          },
+          "response": []
+        },
+        {
+          "name": "48 - Intento de crear ADMIN [403]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/auth/registro",
+            "description": "Esperado: HTTP 403. Token BARBERO válido. Usa una contraseña privada de prueba válida en el campo vacío. No debe crear el usuario.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"usuario\": \"qa_admin_prohibido_seg01\",\n    \"contrasena\": \"\",\n    \"rol\": \"ADMIN\",\n    \"idBarbero\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "49 - Editar cliente QA sin CSRF [403]",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/clientes/0",
+            "description": "Esperado: HTTP 403. URL: C. Sin encabezado CSRF. No debe cambiar el nombre.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"QA Cliente SEG01 Editado\",\n    \"telefono\": \"0000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "50 - Editar cliente QA autorizado [200]",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/clientes/0",
+            "description": "Esperado: HTTP 200. URL: C. Token BARBERO. Comprueba que la edición de clientes está permitida.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"QA Cliente SEG01 Editado\",\n    \"telefono\": \"0000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "51 - Agendar cita propia [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/citas",
+            "description": "Esperado: HTTP 201. Sustituye los tres ceros por los IDs reales del cliente QA (C), el barbero indicado (A o B) y el servicio QA (S). No uses IDs de registros reales. Usa A. Token BARBERO.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 0,\n    \"idBarbero\": 0,\n    \"idServicio\": 0,\n    \"fecha\": \"2027-01-15\",\n    \"hora\": \"11:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "52 - Reprogramar cita propia [200]",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/citas/0",
+            "description": "Esperado: HTTP 200. URL: CA. Sustituye los tres ceros por los IDs reales del cliente QA (C), el barbero indicado (A o B) y el servicio QA (S). No uses IDs de registros reales. Usa A. Mueve de 10:00 a 10:15; servicio 30 minutos. Token BARBERO.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idCliente\": 0,\n    \"idBarbero\": 0,\n    \"idServicio\": 0,\n    \"fecha\": \"2027-01-15\",\n    \"hora\": \"10:15:00\",\n    \"estado\": \"PROGRAMADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "53 - Cancelar cita propia [200]",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/citas/0/cancelar",
+            "description": "Esperado: HTTP 200. URL: CA. Token BARBERO."
+          },
+          "response": []
+        },
+        {
+          "name": "54 - Historial restringido [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/historial?idCliente=0&estado=CANCELADA",
+            "description": "Esperado: HTTP 200. Sustituye idCliente por C. Debe aparecer CA y no CB; todos los registros son de A."
+          },
+          "response": []
+        },
+        {
+          "name": "55 - Confirmar cita propia cancelada [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/citas/0",
+            "description": "Esperado: HTTP 200. URL: CA. Debe mostrar estado CANCELADA y hora 10:15:00."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Cierre BARBERO y verificación final ADMIN",
+      "description": "Usa los tokens de cada sesión según corresponda. No elimines registros reales. Conserva la cita CB ficticia para evidenciar el historial hasta que termines las capturas.",
+      "item": [
+        {
+          "name": "56 - Cerrar sesión BARBERO [204]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/auth/logout",
+            "description": "Esperado: HTTP 204. Token BARBERO."
+          },
+          "response": []
+        },
+        {
+          "name": "57 - Acceso tras logout BARBERO [401]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/citas",
+            "description": "Esperado: HTTP 401. No borrar cookie antes de verificar."
+          },
+          "response": []
+        },
+        {
+          "name": "58 - Nuevo login ADMIN [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/auth/login",
+            "description": "Esperado: HTTP 200. Usa la contraseña privada de Alejandro_Admin. Guarda el NUEVO token ADMIN; el token anterior ya no es válido.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"usuario\": \"Alejandro_Admin\",\n    \"contrasena\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "59 - ADMIN verifica historial de ambos [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/historial?idCliente=0&estado=CANCELADA",
+            "description": "Esperado: HTTP 200. Sustituye idCliente por C. Deben aparecer CA y CB, ambos cancelados."
+          },
+          "response": []
+        },
+        {
+          "name": "60 - ADMIN elimina cita ficticia CA [204]",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/citas/0",
+            "description": "Esperado: HTTP 204. URL: CA, exclusivamente la cita ficticia cancelada del barbero A. Usa el NUEVO token ADMIN. Captura primero la evidencia del historial."
+          },
+          "response": []
+        },
+        {
+          "name": "61 - Confirmar eliminación de CA [404]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/citas/0",
+            "description": "Esperado: HTTP 404. URL: CA. Debe confirmar que solo la cita QA eliminada ya no existe."
+          },
+          "response": []
+        },
+        {
+          "name": "62 - Cerrar sesión ADMIN final [204]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "PEGAR_TOKEN_DE_LA_SESION_ACTUAL",
+                "type": "text"
+              }
+            ],
+            "url": "http://localhost:8080/barbergest/api/auth/logout",
+            "description": "Esperado: HTTP 204. Nuevo token ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "63 - Acceso final sin sesión [401]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8080/barbergest/api/clientes",
+            "description": "Esperado: HTTP 401. Confirma que terminó la sesión."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

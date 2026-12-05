@@ -1,18 +1,14 @@
 package com.barbergest.servlet;
 
-import com.barbergest.Cita;
-import com.barbergest.CitaDAO;
+import com.barbergest.modelo.Cita;
+import com.barbergest.dao.CitaDAO;
+import com.barbergest.seguridad.FiltroSeguridad;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
-import com.google.gson.Strictness;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -23,18 +19,13 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.DateTimeException;
-import java.util.Map;
 
 //API REST para gestionar las citas de BarberGest. Permite consultar, registrar, actualizar, cancelar y eliminar citas.
  
 @WebServlet("/api/citas/*")
-public class CitaApiServlet extends HttpServlet {
+public class CitaApiServlet extends ApiServletBase {
 
     private final CitaDAO citaDAO = new CitaDAO();
-
-    private final Gson gson = new GsonBuilder()
-            .setStrictness(Strictness.STRICT)
-            .create();
 
     // Permite atender peticiones PATCH en Servlet 6.0.
     @Override
@@ -69,7 +60,7 @@ public class CitaApiServlet extends HttpServlet {
 
                 responderJSON(
                         response, 200,
-                        citaDAO.obtenerCitas()
+                        citaDAO.obtenerCitas().stream().filter(c -> permitido(request,c.getIdBarbero())).toList()
                 );
 
             } else {
@@ -83,6 +74,8 @@ public class CitaApiServlet extends HttpServlet {
                             "Cita no encontrada"
                     );
 
+                } else if (!permitido(request,cita.getIdBarbero())) {
+                    responderMensaje(response,403,"Permisos insuficientes");
                 } else {
 
                     responderJSON(response, 200, cita);
@@ -93,6 +86,8 @@ public class CitaApiServlet extends HttpServlet {
 
             responderMensaje(response, 400, "ID no valido");
 
+        } catch (CitaDAO.AccesoDenegadoException e) {
+            responderMensaje(response,403,"Permisos insuficientes");
         } catch (RuntimeException e) {
 
             responderError(response, e);
@@ -175,6 +170,8 @@ public class CitaApiServlet extends HttpServlet {
                 return;
             }
 
+            if (!permitido(request,idBarbero)) { responderMensaje(response,403,"Permisos insuficientes"); return; }
+
             // Validar el formato y contenido de la fecha.
             if (!fechaValida(fecha)) {
 
@@ -223,6 +220,8 @@ public class CitaApiServlet extends HttpServlet {
                     return;
                 }
 
+                if (!permitido(request,citaActual.getIdBarbero())) { responderMensaje(response,403,"Permisos insuficientes"); return; }
+
                 // Solo se permite modificar citas programadas.
                 if (!"PROGRAMADA".equals(citaActual.getEstado())) {
 
@@ -241,7 +240,7 @@ public class CitaApiServlet extends HttpServlet {
                         idServicio,
                         fecha,
                         hora,
-                        estado
+                        estado, FiltroSeguridad.propietario(request)
                 );
 
                 // Comprobar el resultado cuando no hay filas afectadas.
@@ -267,6 +266,7 @@ public class CitaApiServlet extends HttpServlet {
                             && hora.equals(resultado.getHora())
                             && estado.equals(resultado.getEstado());
 
+                    if (!permitido(request,resultado.getIdBarbero())) { responderMensaje(response,403,"Permisos insuficientes"); return; }
                     if (!mismosDatos) {
 
                         responderMensaje(
@@ -334,6 +334,8 @@ public class CitaApiServlet extends HttpServlet {
                     "Conflicto con los datos relacionados de la cita"
             );
 
+        } catch (CitaDAO.AccesoDenegadoException e) {
+            responderMensaje(response,403,"Permisos insuficientes");
         } catch (RuntimeException e) {
 
             responderError(response, e);
@@ -388,6 +390,7 @@ public class CitaApiServlet extends HttpServlet {
                 return;
             }
 
+            if (!permitido(request,cita.getIdBarbero())) { responderMensaje(response,403,"Permisos insuficientes"); return; }
             if (!"PROGRAMADA".equals(cita.getEstado())) {
 
                 responderMensaje(
@@ -398,7 +401,7 @@ public class CitaApiServlet extends HttpServlet {
                 return;
             }
 
-            boolean cancelada = citaDAO.cancelarCitaAPI(id);
+            boolean cancelada = citaDAO.cancelarCitaAPI(id, FiltroSeguridad.propietario(request));
 
             if (cancelada) {
 
@@ -419,6 +422,8 @@ public class CitaApiServlet extends HttpServlet {
 
             responderMensaje(response, 400, "ID no valido");
 
+        } catch (CitaDAO.AccesoDenegadoException e) {
+            responderMensaje(response,403,"Permisos insuficientes");
         } catch (RuntimeException e) {
 
             responderError(response, e);
@@ -474,108 +479,17 @@ public class CitaApiServlet extends HttpServlet {
                     "No se puede eliminar la cita"
             );
 
+        } catch (CitaDAO.AccesoDenegadoException e) {
+            responderMensaje(response,403,"Permisos insuficientes");
         } catch (RuntimeException e) {
 
             responderError(response, e);
         }
     }
 
-    // Obtiene el ID incluido en la URL.
-    private Integer obtenerId(HttpServletRequest request) {
-
-        String ruta = request.getPathInfo();
-
-        if (ruta == null || "/".equals(ruta)) {
-            return null;
-        }
-
-        if (!ruta.matches("/[0-9]+")) {
-            throw new IllegalArgumentException("Ruta no valida");
-        }
-
-        int id = Integer.parseInt(ruta.substring(1));
-
-        if (id <= 0) {
-            throw new IllegalArgumentException("ID no valido");
-        }
-
-        return id;
-    }
-
-    // Lee y valida el formato JSON.
-    private JsonObject leerJSON(
-            HttpServletRequest request,
-            HttpServletResponse response) throws IOException {
-
-        String tipoContenido = request.getContentType();
-
-        if (tipoContenido == null
-                || !tipoContenido.split(";")[0].trim()
-                        .equalsIgnoreCase("application/json")) {
-
-            responderMensaje(
-                    response, 415,
-                    "Se requiere formato JSON"
-            );
-
-            return null;
-        }
-
-        request.setCharacterEncoding("UTF-8");
-
-        JsonObject datos = gson.fromJson(
-                request.getReader(),
-                JsonObject.class
-        );
-
-        if (datos == null) {
-
-            responderMensaje(
-                    response, 400,
-                    "Datos requeridos"
-            );
-        }
-
-        return datos;
-    }
-
-    // Extrae un campo de texto.
-    private String obtenerCampo(
-            JsonObject datos, String campo) {
-
-        JsonElement valor = datos.get(campo);
-
-        if (valor == null || valor.isJsonNull()
-                || !valor.isJsonPrimitive()
-                || !valor.getAsJsonPrimitive().isString()) {
-
-            return null;
-        }
-
-        return valor.getAsString();
-    }
-
-    // Extrae un numero entero.
-    private Integer obtenerEntero(
-            JsonObject datos, String campo) {
-
-        JsonElement valor = datos.get(campo);
-
-        if (valor == null || valor.isJsonNull()
-                || !valor.isJsonPrimitive()
-                || !valor.getAsJsonPrimitive().isNumber()) {
-
-            return null;
-        }
-
-        try {
-
-            return valor.getAsBigDecimal().intValueExact();
-
-        } catch (ArithmeticException | NumberFormatException e) {
-
-            return null;
-        }
+    private boolean permitido(HttpServletRequest r,int idBarbero) {
+        Integer propietario=FiltroSeguridad.propietario(r);
+        return propietario==null || propietario==idBarbero;
     }
 
     // Valida fechas con formato YYYY-MM-DD.
@@ -628,47 +542,4 @@ public class CitaApiServlet extends HttpServlet {
                 || "REALIZADA".equals(estado);
     }
 
-    // Configura las respuestas HTTP.
-    private void prepararRespuesta(
-            HttpServletResponse response) {
-
-        response.setCharacterEncoding("UTF-8");
-        response.setContentType("application/json");
-        response.setHeader("Cache-Control", "no-store");
-    }
-
-    // Convierte los objetos Java en JSON.
-    private void responderJSON(
-            HttpServletResponse response,
-            int codigo,
-            Object datos) throws IOException {
-
-        response.setStatus(codigo);
-        response.getWriter().write(gson.toJson(datos));
-    }
-
-    // Devuelve mensajes en formato JSON.
-    private void responderMensaje(
-            HttpServletResponse response,
-            int codigo,
-            String mensaje) throws IOException {
-
-        responderJSON(
-                response, codigo,
-                Map.of("mensaje", mensaje)
-        );
-    }
-
-    // Registra errores internos del servidor.
-    private void responderError(
-            HttpServletResponse response,
-            Exception e) throws IOException {
-
-        log("Error interno en la API de citas", e);
-
-        responderMensaje(
-                response, 500,
-                "Error interno del servidor"
-        );
-    }
 }

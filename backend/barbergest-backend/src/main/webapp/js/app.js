@@ -1,382 +1,218 @@
-/* BarberGest — interacciones de interfaz EV03
-   Demostración frontend: guarda los cambios en localStorage del navegador. */
+/* BarberGest: interfaz web conectada a las API REST del mismo WAR. */
 (() => {
     "use strict";
+    const $ = (s, root = document) => root.querySelector(s);
+    const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+    const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+    const dateISO = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    const money = v => new Intl.NumberFormat("es-CO", {style:"currency",currency:"COP"}).format(Number(v));
+    const initials = n => String(n || "?").trim().split(/\s+/).slice(0,2).map(s=>s[0]).join("").toUpperCase();
+    const formatDate = v => v ? new Date(v+"T12:00:00").toLocaleDateString("es-CO",{day:"2-digit",month:"short",year:"numeric"}) : "—";
+    const sort = (a,b) => `${a.fecha}T${a.hora}`.localeCompare(`${b.fecha}T${b.hora}`);
+    const empty = (title, detail="") => `<div class="empty-state"><strong>${esc(title)}</strong>${esc(detail)}</div>`;
+    const person = n => `<div class="person-cell"><span class="mini-avatar">${esc(initials(n))}</span><strong>${esc(n)}</strong></div>`;
+    const badge = e => `<span class="status status-${esc(e.toLowerCase())}">${esc(e)}</span>`;
+    const action = (label, type, id="", danger=false) => `<button type="button" class="action-btn${danger?' delete':''}" data-action="${type}" data-id="${esc(id)}">${label}</button>`;
+    let session = null, view = "inicio", busy = false, search = "", status = "", toastTimer, generation = 0;
+    let data = fresh();
+    function fresh(){ return {clientes:[],barberos:[],servicios:[],citas:[],historial:[]}; }
+    const admin = () => session?.rol === "ADMIN";
+    const find = (group,id) => data[group].find(x => Number(x[({clientes:"idCliente",barberos:"idBarbero",servicios:"idServicio",citas:"idCita",historial:"idCita"})[group]]) === Number(id));
+    const apiRoot = new URL("api/", window.location.href.split("#")[0]);
+    const views = ["inicio","citas","clientes","barberos","servicios","historial","usuarios"];
 
-    const STORAGE_KEY = "barbergest_ev03_v1";
-    const $ = (selector, root = document) => root.querySelector(selector);
-    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-
-    const today = new Date();
-    const dateISO = (date) => {
-        const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-        return local.toISOString().slice(0, 10);
-    };
-    const plusDays = (days) => {
-        const date = new Date();
-        date.setDate(date.getDate() + days);
-        return dateISO(date);
-    };
-    const money = (value) => new Intl.NumberFormat("es-CO", {
-        style: "currency", currency: "COP", maximumFractionDigits: 0
-    }).format(Number(value || 0));
-    const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    })[char]);
-    const initials = (name) => String(name || "?").trim().split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase();
-
-    const seedData = () => ({
-        clients: [
-            { id: 1, name: "Juan Pérez", phone: "300 123 4567", email: "juan@email.com" },
-            { id: 2, name: "Pedro Gómez", phone: "301 987 6543", email: "pedro@email.com" },
-            { id: 3, name: "Andrés Rodríguez", phone: "315 456 7890", email: "andres@email.com" },
-            { id: 4, name: "Mateo Ramírez", phone: "312 555 2030", email: "mateo@email.com" }
-        ],
-        barbers: [
-            { id: 1, name: "Carlos", specialty: "Corte clásico y moderno", phone: "310 555 0101" },
-            { id: 2, name: "Andrés", specialty: "Corte, barba y perfilado", phone: "310 555 0102" }
-        ],
-        services: [
-            { id: 1, name: "Corte de cabello", description: "Corte clásico o moderno", duration: 30, price: 18000 },
-            { id: 2, name: "Corte + barba", description: "Corte de cabello y arreglo de barba", duration: 40, price: 28000 },
-            { id: 3, name: "Corte infantil", description: "Servicio de corte para niños", duration: 30, price: 15000 },
-            { id: 4, name: "Corte completo", description: "Cabello, barba y perfilado de cejas", duration: 50, price: 35000 }
-        ],
-        appointments: [
-            { id: 1, clientId: 1, barberId: 1, serviceId: 1, date: today.getHours() < 10 ? dateISO(today) : plusDays(1), time: "10:00", status: "programada", notes: "" },
-            { id: 2, clientId: 2, barberId: 2, serviceId: 2, date: today.getHours() < 10 ? dateISO(today) : plusDays(1), time: "10:30", status: "programada", notes: "" },
-            { id: 3, clientId: 3, barberId: 1, serviceId: 3, date: plusDays(-1), time: "14:00", status: "realizada", notes: "" }
-        ]
-    });
-
-    let data;
-    try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        data = saved ? JSON.parse(saved) : seedData();
-        if (!data || !Array.isArray(data.clients) || !Array.isArray(data.appointments)) data = seedData();
-    } catch {
-        data = seedData();
+    // La cookie HttpOnly se gestiona en el navegador; el token CSRF vive solo en memoria.
+    async function api(path, method="GET", body, {login=false, sessionCheck=false}={}) {
+        const gen = generation;
+        const headers = {Accept:"application/json"};
+        if (body !== undefined) headers["Content-Type"]="application/json";
+        if (method !== "GET" && !login && session?.csrfToken) headers["X-CSRF-Token"]=session.csrfToken;
+        let res;
+        try { res=await fetch(new URL(path,apiRoot), {method,headers,credentials:"same-origin",cache:"no-store",...(body===undefined?{}:{body:JSON.stringify(body)})}); }
+        catch { throw new Error("No se pudo conectar con BarberGest. Comprueba Tomcat y la conexión."); }
+        let result = null;
+        if(res.status!==204){
+            const text=await res.text();
+            try { result=text?JSON.parse(text):null; } catch { result=null; }
+        }
+        if(!res.ok){
+            if(res.status===401 && !login && !sessionCheck && gen===generation) showLogin("La sesión terminó. Ingresa nuevamente.");
+            const err=new Error(result?.mensaje || `Error HTTP ${res.status}`); err.status=res.status; throw err;
+        }
+        return result;
     }
-    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    if (!localStorage.getItem(STORAGE_KEY)) save();
-
-    let currentView = "inicio";
-    let searchText = "";
-    let appointmentFilter = "todas";
-    let toastTimer;
-
-    const clientById = id => data.clients.find(item => item.id === Number(id));
-    const barberById = id => data.barbers.find(item => item.id === Number(id));
-    const serviceById = id => data.services.find(item => item.id === Number(id));
-    const formatDate = value => {
-        if (!value) return "—";
-        const [y, m, d] = value.split("-").map(Number);
-        return new Date(y, m - 1, d).toLocaleDateString("es-CO", { day: "2-digit", month: "short", year: "numeric" });
-    };
-    const statusBadge = status => `<span class="status status-${escapeHTML(status)}">${escapeHTML(status.charAt(0).toUpperCase() + status.slice(1))}</span>`;
-    const person = name => `<div class="person-cell"><span class="mini-avatar">${escapeHTML(initials(name))}</span><span><strong>${escapeHTML(name || "Sin asignar")}</strong></span></div>`;
-    const empty = (title, message) => `<div class="empty-state"><strong>${escapeHTML(title)}</strong>${escapeHTML(message)}</div>`;
-    const setTitle = title => { $("#pageTitle").textContent = title; document.title = `BarberGest | ${title}`; };
-    const showToast = message => {
-        const toast = $("#toast");
-        toast.textContent = message;
-        toast.classList.add("visible");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove("visible"), 2800);
-    };
-    const goTo = view => {
-        currentView = view;
-        searchText = "";
-        appointmentFilter = "todas";
-        $$(".menu-item").forEach(link => link.classList.toggle("activo", link.dataset.view === view));
-        $("#sidebar").classList.remove("open");
-        $("#mobileMenu").setAttribute("aria-expanded", "false");
-        render();
-        window.location.hash = view;
-    };
-
-    function render() {
-        const view = ({
-            inicio: renderDashboard,
-            clientes: renderClients,
-            citas: renderAppointments,
-            barberos: renderBarbers,
-            servicios: renderServices,
-            historial: renderHistory
-        })[currentView] || renderDashboard;
-        view();
-        $("#appView").focus({ preventScroll: true });
+    function showToast(message){ const t=$("#toast"); t.textContent=message; t.classList.add("visible"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("visible"),4500); }
+    function showLogin(message=""){
+        generation++; session=null; data=fresh(); busy=false; view="inicio"; search=""; status=""; closeModal();
+        $("#appView").replaceChildren(); $("#sessionUser").textContent=""; $("#sessionRole").textContent="";
+        $("#appShell").hidden=true; $("#loginScreen").hidden=false; $("#loginPassword").value="";
+        $("#loginMessage").textContent=message; $("#loginForm button").disabled=false;
     }
-
-    function renderDashboard() {
-        setTitle("Inicio");
-        const todayString = dateISO(new Date());
-        const todayAppointments = data.appointments.filter(a => a.date === todayString && a.status === "programada");
-        $("#appView").innerHTML = `
-            <section class="welcome">
-                <div><p class="eyebrow">PANEL DE CONTROL</p><h1>¡Bienvenido a BarberGest!</h1><p class="muted">Organiza las citas y mantén la información de tu barbería en un solo lugar.</p></div>
-                <button class="btn btn-primary" data-action="new-appointment">＋ Nueva cita</button>
-            </section>
-            <section class="stats-grid" aria-label="Resumen de la barbería">
-                <article class="stat-card"><div class="stat-top"><span class="stat-label">Citas de hoy</span><span class="stat-icon purple">▦</span></div><strong>${todayAppointments.length}</strong><span class="stat-foot">Citas programadas para hoy</span></article>
-                <article class="stat-card"><div class="stat-top"><span class="stat-label">Clientes registrados</span><span class="stat-icon blue">♙</span></div><strong>${data.clients.length}</strong><span class="stat-foot">Clientes en el registro</span></article>
-                <article class="stat-card"><div class="stat-top"><span class="stat-label">Barberos</span><span class="stat-icon orange">✂</span></div><strong>${data.barbers.length}</strong><span class="stat-foot">Profesionales registrados</span></article>
-                <article class="stat-card"><div class="stat-top"><span class="stat-label">Servicios</span><span class="stat-icon green">◈</span></div><strong>${data.services.length}</strong><span class="stat-foot">Servicios disponibles</span></article>
-            </section>
-            <section class="panel">
-                <div class="panel-heading"><div><h2>Próximas citas</h2><p class="muted">Agenda pendiente y programada.</p></div><button class="btn btn-secondary btn-small" data-navigate="citas">Ver todas →</button></div>
-                <div class="table-wrap">${appointmentsTable(data.appointments.filter(a => a.status === "programada").sort(sortAppointments).slice(0, 5), false)}</div>
-            </section>
-            <p class="demo-note"><span>ⓘ</span> Esta versión es una interfaz demostrativa. Los datos se guardan en el almacenamiento local de este navegador.</p>`;
+    async function enter(s){
+        if(!s?.csrfToken || !["ADMIN","BARBERO"].includes(s.rol)) throw new Error("Respuesta de sesión no válida.");
+        session=s; $("#loginPassword").value=""; $("#loginScreen").hidden=true; $("#appShell").hidden=false;
+        $("#sessionUser").textContent=s.usuario; $("#sessionRole").textContent=s.rol; $("#usersNav").hidden=!admin();
+        const requested=location.hash.slice(1); await navigate(views.includes(requested)?requested:"inicio");
     }
-
-    function sortAppointments(a, b) {
-        return `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`);
+    async function reload(){
+        const gen=generation;
+        const names=["clientes","barberos","servicios","citas","historial"];
+        const results=await Promise.all(names.map(n=>api(n)));
+        if(gen!==generation || !session) return false;
+        if(results.some(x=>!Array.isArray(x))) throw new Error("Respuesta de datos no válida.");
+        data=Object.fromEntries(names.map((n,i)=>[n,results[i]])); return true;
     }
-
-    function appointmentsTable(items, includeActions = true) {
-        if (!items.length) return empty("No hay citas para mostrar", "Puedes registrar una nueva cita con el botón superior.");
-        return `<table><thead><tr><th>Cliente</th><th>Barbero</th><th>Servicio</th><th>Fecha y hora</th><th>Estado</th>${includeActions ? "<th>Acciones</th>" : ""}</tr></thead><tbody>
-        ${items.map(a => {
-            const c = clientById(a.clientId), b = barberById(a.barberId), s = serviceById(a.serviceId);
-            return `<tr><td>${person(c?.name || "Cliente eliminado")}</td><td>${escapeHTML(b?.name || "—")}</td><td>${escapeHTML(s?.name || "—")}</td><td>${formatDate(a.date)} · ${escapeHTML(a.time)}</td><td>${statusBadge(a.status)}</td>${includeActions ? `<td><div class="actions">${a.status === "programada" ? `<button class="action-btn" data-action="complete-appointment" data-id="${a.id}">Realizada</button><button class="action-btn" data-action="cancel-appointment" data-id="${a.id}">Cancelar</button>` : ""}<button class="action-btn" data-action="edit-appointment" data-id="${a.id}">Editar</button><button class="action-btn delete" data-action="delete-appointment" data-id="${a.id}">Eliminar</button></div></td>` : ""}</tr>`;
-        }).join("")}</tbody></table>`;
+    async function navigate(next){
+        if(!session || busy) return;
+        view=views.includes(next)&& (next!=="usuarios" || admin())?next:"inicio"; search="";status="";
+        location.hash=view; $("#sidebar").classList.remove("open"); $("#mobileMenu").setAttribute("aria-expanded","false");
+        $$(".menu-item").forEach(a=>a.classList.toggle("activo",a.dataset.view===view));
+        $("#appView").innerHTML='<p class="muted">Consultando MySQL…</p>';
+        busy=true;
+        try{if(await reload()) render();}
+        catch(e){if(session) $("#appView").innerHTML=`<div class="app-notice">${esc(e.message)} ${action("Reintentar","refresh")}</div>`;}
+        finally{busy=false;}
     }
-
-    function pageHeading(title, subtitle, buttonText, action) {
-        return `<section class="page-heading"><div><p class="eyebrow">GESTIÓN</p><h1>${title}</h1><p>${subtitle}</p></div><button class="btn btn-primary" data-action="${action}">＋ ${buttonText}</button></section>`;
+    const heading = (title,sub,button="",type="") => `<section class="page-heading"><div><p class="eyebrow">GESTIÓN</p><h1>${title}</h1><p>${sub}</p></div>${button?`<button class="btn btn-primary" data-action="${type}">＋ ${button}</button>`:""}</section>`;
+    function render(){
+        if(!session) return;
+        const titles={inicio:"Inicio",citas:"Citas",clientes:"Clientes",barberos:"Barberos",servicios:"Servicios",historial:"Historial",usuarios:"Usuarios"};
+        $("#pageTitle").textContent=titles[view]; document.title=`BarberGest | ${titles[view]}`;
+        ({inicio:dashboard,citas:appointments,clientes:clients,barberos:barbers,servicios:services,historial:history,usuarios:users}[view])();
     }
-
-    function renderClients() {
-        setTitle("Clientes");
-        const filtered = data.clients.filter(c => `${c.name} ${c.phone} ${c.email}`.toLowerCase().includes(searchText.toLowerCase()));
-        $("#appView").innerHTML = `${pageHeading("Clientes", "Consulta y administra la información de tus clientes.", "Nuevo cliente", "new-client")}
-        <div class="toolbar"><label class="search-box"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Buscar por nombre, teléfono o correo..." value="${escapeHTML(searchText)}" aria-label="Buscar clientes"></label><span class="muted">${filtered.length} cliente(s)</span></div>
-        <section class="data-panel"><div class="table-wrap">${filtered.length ? `<table><thead><tr><th>Cliente</th><th>Teléfono</th><th>Correo electrónico</th><th>Citas</th><th>Acciones</th></tr></thead><tbody>${filtered.map(c => `<tr><td>${person(c.name)}</td><td>${escapeHTML(c.phone)}</td><td>${escapeHTML(c.email || "—")}</td><td>${data.appointments.filter(a => a.clientId === c.id).length}</td><td><div class="actions"><button class="action-btn" data-action="edit-client" data-id="${c.id}">Editar</button><button class="action-btn delete" data-action="delete-client" data-id="${c.id}">Eliminar</button></div></td></tr>`).join("")}</tbody></table>` : empty("No se encontraron clientes", searchText ? "Prueba con otro término de búsqueda." : "Registra tu primer cliente con el botón Nuevo cliente.")}</div></section>`;
-        bindSearch();
+    function table(headers,rows){ return rows.length?`<table><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`:empty("No hay registros para mostrar"); }
+    function appointmentsTable(items, actions=true){
+        return table(["Cliente","Barbero","Servicio","Fecha y hora","Estado",...(actions?["Acciones"]:[])],items.map(a=>`<tr><td>${person(a.cliente)}</td><td>${esc(a.barbero)}</td><td>${esc(a.servicio)}</td><td>${formatDate(a.fecha)} · ${esc(a.hora)}</td><td>${badge(a.estado)}</td>${actions?`<td><div class="actions">${a.estado==="PROGRAMADA"?action("Editar","edit-cita",a.idCita)+action("Realizada","complete-cita",a.idCita)+action("Cancelar","cancel-cita",a.idCita):""}${admin()?action("Eliminar","delete-cita",a.idCita,true):""}</div></td>`:""}</tr>`));
     }
-
-    function renderAppointments() {
-        setTitle("Citas");
-        const filtered = data.appointments.filter(a => {
-            const c = clientById(a.clientId);
-            const matchesText = `${c?.name || ""} ${barberById(a.barberId)?.name || ""} ${serviceById(a.serviceId)?.name || ""}`.toLowerCase().includes(searchText.toLowerCase());
-            const matchesStatus = appointmentFilter === "todas" || a.status === appointmentFilter;
-            return matchesText && matchesStatus;
-        }).sort(sortAppointments);
-        $("#appView").innerHTML = `${pageHeading("Citas", "Registra y controla las citas de la barbería.", "Nueva cita", "new-appointment")}
-        <div class="toolbar"><label class="search-box"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Buscar cliente, barbero o servicio..." value="${escapeHTML(searchText)}" aria-label="Buscar citas"></label><select class="filter-select" id="statusFilter" aria-label="Filtrar por estado"><option value="todas">Todos los estados</option><option value="programada">Programada</option><option value="realizada">Realizada</option><option value="cancelada">Cancelada</option></select></div>
-        <section class="data-panel"><div class="table-wrap">${appointmentsTable(filtered)}</div></section>`;
-        $("#statusFilter").value = appointmentFilter;
-        bindSearch();
-        $("#statusFilter").addEventListener("change", event => { appointmentFilter = event.target.value; renderAppointments(); });
+    function dashboard(){
+        const today=dateISO(), scope=admin()?"Agenda de la barbería":"Tu agenda";
+        const cards=[["Citas de hoy",data.citas.filter(a=>a.fecha===today&&a.estado==="PROGRAMADA").length,"▦","purple",scope],["Clientes registrados",data.clientes.length,"♙","blue","Clientes en el registro"],["Barberos",data.barberos.length,"✂","orange","Profesionales registrados"],["Servicios",data.servicios.length,"◈","green","Catálogo disponible"]];
+        $("#appView").innerHTML=`<section class="welcome"><div><p class="eyebrow">PANEL DE CONTROL</p><h1>¡Bienvenido a BarberGest!</h1><p class="muted">${esc(scope)} · Información de MySQL</p></div><button class="btn btn-primary" data-action="new-cita">＋ Nueva cita</button></section><section class="stats-grid">${cards.map(c=>`<article class="stat-card"><div class="stat-top"><span class="stat-label">${c[0]}</span><span class="stat-icon ${c[3]}">${c[2]}</span></div><strong>${c[1]}</strong><span class="stat-foot">${c[4]}</span></article>`).join("")}</section><section class="panel"><div class="panel-heading"><div><h2>Próximas citas</h2><p class="muted">Citas programadas desde hoy.</p></div><button class="btn btn-secondary btn-small" data-navigate="citas">Ver todas →</button></div><div class="table-wrap">${appointmentsTable(data.citas.filter(a=>a.estado==="PROGRAMADA"&&a.fecha>=today).sort(sort).slice(0,5),false)}</div></section>`;
     }
-
-    function renderBarbers() {
-        setTitle("Barberos");
-        $("#appView").innerHTML = `${pageHeading("Barberos", "Profesionales registrados en BarberGest.", "Nuevo barbero", "new-barber")}
-        <div class="barber-grid">${data.barbers.map(b => `<article class="info-card"><div class="barber-person"><div class="barber-avatar">${escapeHTML(initials(b.name))}</div><div><h3>${escapeHTML(b.name)}</h3><p>${escapeHTML(b.specialty || "Barbero")}</p></div></div><p>Teléfono: ${escapeHTML(b.phone || "No registrado")}</p><div class="barber-card-meta"><span>Citas registradas</span><strong>${data.appointments.filter(a => a.barberId === b.id).length}</strong></div><div class="actions" style="margin-top:14px"><button class="action-btn" data-action="edit-barber" data-id="${b.id}">Editar</button><button class="action-btn delete" data-action="delete-barber" data-id="${b.id}">Eliminar</button></div></article>`).join("") || empty("No hay barberos registrados", "Agrega un barbero para asignar citas.")}</div>`;
-    }
-
-    function renderServices() {
-        setTitle("Servicios");
-        $("#appView").innerHTML = `${pageHeading("Servicios", "Catálogo de servicios ofrecidos por la barbería.", "Nuevo servicio", "new-service")}
-        <div class="service-grid">${data.services.map(s => `<article class="info-card"><div class="info-card-top"><span class="service-symbol">✂</span><button class="btn-plain" data-action="edit-service" data-id="${s.id}" aria-label="Editar ${escapeHTML(s.name)}">Editar</button></div><h3>${escapeHTML(s.name)}</h3><p>${escapeHTML(s.description || "Servicio de barbería")}</p><div class="price">${money(s.price)}</div><span class="duration">◷ ${Number(s.duration)} minutos aprox.</span><div class="barber-card-meta"><span>En citas</span><strong>${data.appointments.filter(a => a.serviceId === s.id).length}</strong></div><button class="action-btn delete" style="margin-top:12px" data-action="delete-service" data-id="${s.id}">Eliminar servicio</button></article>`).join("") || empty("No hay servicios registrados", "Agrega los servicios de la barbería.")}</div>`;
-    }
-
-    function renderHistory() {
-        setTitle("Historial");
-        const history = data.appointments.filter(a => a.status !== "programada").sort((a, b) => sortAppointments(b, a));
-        const completed = history.filter(a => a.status === "realizada").length;
-        const cancelled = history.filter(a => a.status === "cancelada").length;
-        $("#appView").innerHTML = `${pageHeading("Historial de citas", "Consulta las citas realizadas y las que fueron canceladas.", "", "") .replace('<button class="btn btn-primary" data-action="">＋ </button>', "")}
-        <div class="history-summary"><div class="summary-chip">Citas realizadas <strong>${completed}</strong></div><div class="summary-chip">Citas canceladas <strong>${cancelled}</strong></div><div class="summary-chip">Total en historial <strong>${history.length}</strong></div></div>
-        <section class="panel"><div class="panel-heading"><div><h2>Registro de actividad</h2><p class="muted">Citas que ya finalizaron su ciclo.</p></div></div><div class="table-wrap">${appointmentsTable(history)}</div></section>`;
-    }
-
-    function bindSearch() {
-        const input = $("#searchInput");
-        if (!input) return;
-        input.addEventListener("input", event => {
-            const cursor = event.target.selectionStart;
-            searchText = event.target.value;
-            const scrollY = window.scrollY;
+    function searchBox(placeholder){return `<label class="search-box"><span class="search-icon">⌕</span><input id="searchInput" type="search" aria-label="Buscar" placeholder="${esc(placeholder)}" value="${esc(search)}"></label>`;}
+    function bindFilters(){
+        $("#searchInput")?.addEventListener("input", e => {
+            const input = e.target;
+            search = input.value;
+            // Guardar la posición del cursor antes de reconstruir la vista.
+            const inicio = input.selectionStart;
+            const fin = input.selectionEnd;
+            const direccion = input.selectionDirection;
             render();
-            const replacement = $("#searchInput");
-            replacement?.focus();
-            replacement?.setSelectionRange(cursor, cursor);
-            window.scrollTo(0, scrollY);
-        });
-    }
-
-    const modalOpen = (title, body) => {
-        $("#modalTitle").textContent = title;
-        $("#modalBody").innerHTML = body;
-        $("#modalBackdrop").hidden = false;
-        document.body.style.overflow = "hidden";
-        const first = $("#modalBody input, #modalBody select");
-        if (first) first.focus();
-    };
-    const modalClose = () => {
-        $("#modalBackdrop").hidden = true;
-        $("#modalBody").innerHTML = "";
-        document.body.style.overflow = "";
-    };
-    const field = (label, name, value = "", type = "text", required = true, extra = "") =>
-        `<div class="field"><label for="${name}">${label}${required ? " *" : ""}</label><input id="${name}" name="${name}" type="${type}" value="${escapeHTML(value)}" ${required ? "required" : ""} ${extra}></div>`;
-    const selectField = (label, name, options, value = "", required = true) =>
-        `<div class="field"><label for="${name}">${label}${required ? " *" : ""}</label><select id="${name}" name="${name}" ${required ? "required" : ""}><option value="">Selecciona una opción</option>${options.map(o => `<option value="${o.value}" ${String(o.value) === String(value) ? "selected" : ""}>${escapeHTML(o.label)}</option>`).join("")}</select></div>`;
-    const formFooter = (submit = "Guardar") => `<div class="form-footer"><button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button><button type="submit" class="btn btn-primary">${submit}</button></div>`;
-
-    function openClientForm(id = null) {
-        const item = id ? clientById(id) : { name: "", phone: "", email: "" };
-        if (!item) return;
-        modalOpen(id ? "Editar cliente" : "Registrar cliente", `<form id="clientForm"><div class="form-grid">
-            ${field("Nombre completo", "name", item.name)}
-            ${field("Teléfono", "phone", item.phone, "tel", true, 'placeholder="Ej. 300 123 4567"')}
-            ${field("Correo electrónico", "email", item.email, "email", false, 'placeholder="cliente@correo.com"')}
-            <div class="field full"><span class="form-help">Los campos marcados con * son obligatorios.</span></div>
-        </div>${formFooter(id ? "Guardar cambios" : "Registrar cliente")}</form>`);
-        $("#clientForm").addEventListener("submit", event => {
-            event.preventDefault();
-            const fd = new FormData(event.currentTarget);
-            const name = String(fd.get("name")).trim(), phone = String(fd.get("phone")).trim(), email = String(fd.get("email")).trim();
-            if (!name || !phone) return;
-            const duplicate = data.clients.some(c => c.id !== Number(id) && c.phone.replace(/\s/g, "") === phone.replace(/\s/g, ""));
-            if (duplicate) return showToast("Ya existe un cliente con ese teléfono.");
-            if (id) Object.assign(item, { name, phone, email });
-            else data.clients.push({ id: nextId(data.clients), name, phone, email });
-            save(); modalClose(); render(); showToast(id ? "Cliente actualizado correctamente." : "Cliente registrado correctamente.");
-        });
-    }
-
-    function openAppointmentForm(id = null) {
-        const item = id ? data.appointments.find(a => a.id === Number(id)) : { clientId: "", barberId: "", serviceId: "", date: dateISO(new Date()), time: "09:00", status: "programada", notes: "" };
-        if (!item) return;
-        if (!data.clients.length || !data.barbers.length || !data.services.length) {
-            showToast("Registra al menos un cliente, barbero y servicio antes de crear una cita."); return;
-        }
-        const clientOptions = data.clients.map(c => ({ value: c.id, label: c.name }));
-        const barberOptions = data.barbers.map(b => ({ value: b.id, label: b.name }));
-        const serviceOptions = data.services.map(s => ({ value: s.id, label: `${s.name} · ${money(s.price)}` }));
-        modalOpen(id ? "Editar cita" : "Registrar nueva cita", `<form id="appointmentForm"><div class="form-grid">
-            ${selectField("Cliente", "clientId", clientOptions, item.clientId)}
-            ${selectField("Barbero", "barberId", barberOptions, item.barberId)}
-            ${selectField("Servicio", "serviceId", serviceOptions, item.serviceId)}
-            ${field("Fecha", "date", item.date, "date", true, `min="${dateISO(new Date())}"`)}
-            ${field("Hora", "time", item.time, "time")}
-            ${selectField("Estado", "status", [{value:"programada",label:"Programada"},{value:"realizada",label:"Realizada"},{value:"cancelada",label:"Cancelada"}], item.status)}
-            <div class="field full"><label for="notes">Observaciones</label><textarea id="notes" name="notes" placeholder="Información adicional (opcional)">${escapeHTML(item.notes || "")}</textarea></div>
-            <div class="field full"><span class="form-help">Se valida que el mismo barbero no tenga otra cita programada en la misma fecha y hora.</span></div>
-        </div>${formFooter(id ? "Guardar cambios" : "Registrar cita")}</form>`);
-        $("#appointmentForm").addEventListener("submit", event => {
-            event.preventDefault();
-            const fd = new FormData(event.currentTarget);
-            const record = {
-                clientId: Number(fd.get("clientId")), barberId: Number(fd.get("barberId")),
-                serviceId: Number(fd.get("serviceId")), date: String(fd.get("date")),
-                time: String(fd.get("time")), status: String(fd.get("status")), notes: String(fd.get("notes")).trim()
-            };
-            if (record.status === "programada") {
-                const conflict = data.appointments.some(a => a.id !== Number(id) && a.barberId === record.barberId && a.date === record.date && a.time === record.time && a.status === "programada");
-                if (conflict) return showToast("Ese barbero ya tiene una cita programada en esa fecha y hora.");
+            const nuevoInput = $("#searchInput");
+            if (nuevoInput) {
+                nuevoInput.focus({ preventScroll: true });
+                if (inicio !== null && fin !== null) {
+                    nuevoInput.setSelectionRange(inicio, fin, direccion || "none");
+                }
             }
-            if (id) Object.assign(item, record);
-            else data.appointments.push({ id: nextId(data.appointments), ...record });
-            save(); modalClose(); render(); showToast(id ? "Cita actualizada correctamente." : "Cita registrada correctamente.");
+        });
+        $("#statusFilter")?.addEventListener("change",e=>{status=e.target.value;render();});
+    }
+    const match = value => value.toLowerCase().includes(search.trim().toLowerCase());
+    function clients(){
+        const list=data.clientes.filter(c=>match(`${c.nombre} ${c.telefono}`));
+        $("#appView").innerHTML=heading("Clientes","Consulta y administra los clientes.","Nuevo cliente","new-cliente")+`<div class="toolbar">${searchBox("Buscar nombre o teléfono…")}<span class="muted">${list.length} cliente(s)</span></div><section class="data-panel"><div class="table-wrap">${table(["Cliente","Teléfono","Acciones"],list.map(c=>`<tr><td>${person(c.nombre)}</td><td>${esc(c.telefono)}</td><td><div class="actions">${action("Editar","edit-cliente",c.idCliente)}${admin()?action("Eliminar","delete-cliente",c.idCliente,true):""}</div></td></tr>`))}</div></section>`;bindFilters();
+    }
+    function appointments(){
+        const list=data.citas.filter(a=>match(`${a.cliente} ${a.barbero} ${a.servicio} ${a.fecha}`)&&(!status||a.estado===status)).sort(sort);
+        $("#appView").innerHTML=heading("Citas",admin()?"Agenda general de la barbería.":"Administra tus propias citas.","Nueva cita","new-cita")+`<div class="toolbar">${searchBox("Buscar cliente, barbero, servicio…")}<select id="statusFilter" class="filter-select" aria-label="Estado"><option value="">Todos los estados</option>${["PROGRAMADA","REALIZADA","CANCELADA"].map(s=>`<option value="${s}" ${s===status?'selected':''}>${s}</option>`).join("")}</select></div><section class="data-panel"><div class="table-wrap">${appointmentsTable(list)}</div></section>`;bindFilters();
+    }
+    function barbers(){
+        $("#appView").innerHTML=heading("Barberos","Profesionales registrados en BarberGest.",admin()?"Nuevo barbero":"","new-barbero")+`<div class="barber-grid">${data.barberos.map(b=>`<article class="info-card"><div class="barber-person"><div class="barber-avatar">${esc(initials(b.nombre))}</div><div><h3>${esc(b.nombre)}</h3><p>Barbero</p></div></div><p>Teléfono: ${esc(b.telefono)}</p>${admin()?`<div class="actions" style="margin-top:14px">${action("Editar","edit-barbero",b.idBarbero)}${action("Eliminar","delete-barbero",b.idBarbero,true)}</div>`:""}</article>`).join("")||empty("No hay barberos registrados")}</div>`;
+    }
+    function services(){
+        $("#appView").innerHTML=heading("Servicios","Catálogo de servicios de la barbería.",admin()?"Nuevo servicio":"","new-servicio")+`<div class="service-grid">${data.servicios.map(s=>`<article class="info-card"><div class="info-card-top"><span class="service-symbol">✂</span>${admin()?action("Editar","edit-servicio",s.idServicio):""}</div><h3>${esc(s.nombre)}</h3><p>${esc(s.descripcion||"Servicio de barbería")}</p><div class="price">${money(s.precio)}</div><span class="duration">◷ ${esc(s.duracion)} minutos</span>${admin()?`<div class="actions" style="margin-top:14px">${action("Eliminar servicio","delete-servicio",s.idServicio,true)}</div>`:""}</article>`).join("")||empty("No hay servicios registrados")}</div>`;
+    }
+    function history(){
+        const list=data.historial.filter(a=>match(`${a.cliente} ${a.barbero} ${a.servicio} ${a.fecha}`)&&(!status||a.estado===status)).sort((a,b)=>sort(b,a));
+        $("#appView").innerHTML=heading("Historial de citas","Consulta las citas realizadas y canceladas.")+`<div class="history-summary"><div class="summary-chip">Realizadas <strong>${data.historial.filter(a=>a.estado==="REALIZADA").length}</strong></div><div class="summary-chip">Canceladas <strong>${data.historial.filter(a=>a.estado==="CANCELADA").length}</strong></div></div><div class="toolbar">${searchBox("Buscar en el historial…")}<select id="statusFilter" class="filter-select" aria-label="Estado"><option value="">Todos</option>${["REALIZADA","CANCELADA"].map(s=>`<option ${status===s?'selected':''}>${s}</option>`).join("")}</select></div><section class="data-panel"><div class="table-wrap">${appointmentsTable(list,false)}</div></section>`;bindFilters();
+    }
+    function users(){
+        $("#appView").innerHTML=heading("Usuarios","Crea cuentas de acceso para los barberos y administradores.","Nueva cuenta","new-usuario")+`<section class="panel"><div class="panel-heading"><div><h2>Registro administrativo</h2><p class="muted">La cuenta de barbero se asocia a un profesional existente. La contraseña debe tener al menos 15 caracteres.</p></div></div></section><p class="muted">La API actual permite registrar cuentas; no dispone de endpoints para listar, editar o desactivar usuarios desde esta pantalla.</p>`;
+    }
+    const field=(label,name,value="",type="text",extra="",required=true)=>`<div class="field"><label for="${name}">${label}${required?' *':''}</label><input id="${name}" name="${name}" type="${type}" value="${esc(value)}" ${required?'required':''} ${extra}></div>`;
+    const select=(label,name,options,value="")=>`<div class="field"><label for="${name}">${label} *</label><select id="${name}" name="${name}" required><option value="">Selecciona una opción</option>${options.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(value)?'selected':''}>${esc(o[1])}</option>`).join("")}</select></div>`;
+    function closeModal(){ $("#modalBackdrop").hidden=true; $("#modalBody").replaceChildren(); document.body.style.overflow=""; }
+    function modal(title,fields,onSubmit,extra=""){
+        $("#modalTitle").textContent=title;
+        $("#modalBody").innerHTML=`<form id="editForm"><div class="form-grid">${fields}${extra}</div><p class="form-message" id="formMessage" role="alert"></p><div class="form-footer"><button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button><button type="submit" class="btn btn-primary">Guardar</button></div></form>`;
+        $("#modalBackdrop").hidden=false;document.body.style.overflow="hidden";
+        const f=$("#editForm"); f.querySelector("input,select")?.focus();
+        f.addEventListener("submit",async e=>{e.preventDefault();if(busy||!session)return;const fd=new FormData(f);busy=true;f.querySelectorAll("button").forEach(b=>b.disabled=true);$("#formMessage").textContent="Guardando…";
+            try{const result=await onSubmit(fd);closeModal();showToast(result?.mensaje||"Operación realizada correctamente.");await refreshAfterWrite();}
+            catch(err){if(session && $("#formMessage")) $("#formMessage").textContent=err.message;}
+            finally{busy=false;f.querySelectorAll("button").forEach(b=>b.disabled=false);}
         });
     }
-
-    function openBarberForm(id = null) {
-        const item = id ? barberById(id) : { name: "", specialty: "", phone: "" };
-        if (!item) return;
-        modalOpen(id ? "Editar barbero" : "Registrar barbero", `<form id="barberForm"><div class="form-grid">
-            ${field("Nombre", "name", item.name)}
-            ${field("Teléfono", "phone", item.phone, "tel", false)}
-            <div class="field full"><label for="specialty">Especialidad</label><input id="specialty" name="specialty" value="${escapeHTML(item.specialty)}" placeholder="Ej. Corte clásico y moderno"></div>
-        </div>${formFooter()}</form>`);
-        $("#barberForm").addEventListener("submit", event => {
-            event.preventDefault(); const fd = new FormData(event.currentTarget);
-            const record = { name: String(fd.get("name")).trim(), phone: String(fd.get("phone")).trim(), specialty: String(fd.get("specialty")).trim() };
-            if (!record.name) return;
-            if (id) Object.assign(item, record); else data.barbers.push({ id: nextId(data.barbers), ...record });
-            save(); modalClose(); render(); showToast(id ? "Barbero actualizado." : "Barbero registrado.");
-        });
+    async function refreshAfterWrite(){try{if(await reload())render();}catch(e){if(session){$("#appView").innerHTML=`<div class="app-notice">La operación se realizó, pero no se pudo actualizar la vista. ${esc(e.message)} ${action("Reintentar","refresh")}</div>`;}}}
+    const val=(fd,k)=>String(fd.get(k)??"").trim();
+    function catalogForm(group,id){
+        if(group!=="clientes"&&!admin())return;
+        const singular={clientes:"cliente",barberos:"barbero",servicios:"servicio"}[group], item=id?find(group,id):{}; if(!item)return;
+        let fields=field("Nombre","nombre",item.nombre,"text",'maxlength="100"');
+        if(group==="servicios")fields+=field("Duración (minutos)","duracion",item.duracion??30,"number",'min="1" max="2147483647" step="1"')+field("Precio (COP)","precio",item.precio,"number",'min="0" max="99999999.99" step="0.01"')+`<div class="field full"><label for="descripcion">Descripción</label><textarea id="descripcion" name="descripcion" maxlength="255">${esc(item.descripcion)}</textarea></div>`;
+        else fields+=field("Teléfono","telefono",item.telefono,"tel",'maxlength="20"');
+        modal(`${id?'Editar':'Registrar'} ${singular}`,fields,fd=>api(group+(id?`/${id}`:""),id?"PUT":"POST",group==="servicios"?{nombre:val(fd,"nombre"),descripcion:val(fd,"descripcion"),duracion:Number(fd.get("duracion")),precio:Number(fd.get("precio"))}:{nombre:val(fd,"nombre"),telefono:val(fd,"telefono")}));
     }
-
-    function openServiceForm(id = null) {
-        const item = id ? serviceById(id) : { name: "", description: "", duration: 30, price: "" };
-        if (!item) return;
-        modalOpen(id ? "Editar servicio" : "Registrar servicio", `<form id="serviceForm"><div class="form-grid">
-            ${field("Nombre del servicio", "name", item.name)}
-            ${field("Precio (COP)", "price", item.price, "number", true, 'min="0" step="500"')}
-            ${field("Duración (minutos)", "duration", item.duration, "number", true, 'min="5" step="5"')}
-            <div class="field full"><label for="description">Descripción</label><textarea id="description" name="description" placeholder="Describe brevemente el servicio">${escapeHTML(item.description)}</textarea></div>
-        </div>${formFooter()}</form>`);
-        $("#serviceForm").addEventListener("submit", event => {
-            event.preventDefault(); const fd = new FormData(event.currentTarget);
-            const record = { name: String(fd.get("name")).trim(), price: Number(fd.get("price")), duration: Number(fd.get("duration")), description: String(fd.get("description")).trim() };
-            if (!record.name || record.price < 0 || record.duration <= 0) return;
-            if (id) Object.assign(item, record); else data.services.push({ id: nextId(data.services), ...record });
-            save(); modalClose(); render(); showToast(id ? "Servicio actualizado." : "Servicio registrado.");
-        });
-    }
-
-    const nextId = list => list.length ? Math.max(...list.map(item => Number(item.id) || 0)) + 1 : 1;
-    function removeRecord(collection, id, label, renderView = currentView, dependencyCheck = null) {
-        const item = collection.find(entry => entry.id === Number(id));
-        if (!item) return;
-        if (dependencyCheck && dependencyCheck(item)) return showToast(`No se puede eliminar: hay citas relacionadas con ${label.toLowerCase()}.`);
-        if (!confirm(`¿Seguro que deseas eliminar ${label.toLowerCase()} "${item.name || item.id}"?`)) return;
-        const index = collection.findIndex(entry => entry.id === Number(id));
-        collection.splice(index, 1); save(); goTo(renderView); showToast(`${label} eliminado.`);
-    }
-
-    function handleAction(action, id) {
-        switch (action) {
-            case "new-client": openClientForm(); break;
-            case "edit-client": openClientForm(id); break;
-            case "delete-client": removeRecord(data.clients, id, "Cliente", "clientes", item => data.appointments.some(a => a.clientId === item.id)); break;
-            case "new-appointment": openAppointmentForm(); break;
-            case "edit-appointment": openAppointmentForm(id); break;
-            case "delete-appointment": removeRecord(data.appointments, id, "Cita"); break;
-            case "cancel-appointment": {
-                const item = data.appointments.find(a => a.id === Number(id));
-                if (item && confirm("¿Deseas cancelar esta cita?")) { item.status = "cancelada"; save(); render(); showToast("Cita cancelada."); }
-                break;
-            }
-            case "complete-appointment": {
-                const item = data.appointments.find(a => a.id === Number(id));
-                if (item) { item.status = "realizada"; save(); render(); showToast("Cita marcada como realizada."); }
-                break;
-            }
-            case "new-barber": openBarberForm(); break;
-            case "edit-barber": openBarberForm(id); break;
-            case "delete-barber": removeRecord(data.barbers, id, "Barbero", "barberos", item => data.appointments.some(a => a.barberId === item.id)); break;
-            case "new-service": openServiceForm(); break;
-            case "edit-service": openServiceForm(id); break;
-            case "delete-service": removeRecord(data.services, id, "Servicio", "servicios", item => data.appointments.some(a => a.serviceId === item.id)); break;
-            case "close-modal": modalClose(); break;
+    const citaBody = a => ({idCliente:a.idCliente,idBarbero:a.idBarbero,idServicio:a.idServicio,fecha:a.fecha,hora:a.hora,estado:a.estado});
+    const time = v => v.length===5?v+":00":v;
+    function appointmentForm(id){
+        const item=id?find("citas",id):{fecha:dateISO(),hora:"09:00",idBarbero:admin()?"":session.idBarbero};
+        if(!item || (id&&item.estado!=="PROGRAMADA")) return;
+        const bs=data.barberos.filter(b=>admin()||b.idBarbero===session.idBarbero);
+        if(!data.clientes.length||!bs.length||!data.servicios.length){showToast("Se requiere un cliente, un barbero y un servicio registrados.");return;}
+        const fields=select("Cliente","idCliente",data.clientes.map(c=>[c.idCliente,c.nombre]),item.idCliente)+select("Barbero","idBarbero",bs.map(b=>[b.idBarbero,b.nombre]),item.idBarbero)+select("Servicio","idServicio",data.servicios.map(s=>[s.idServicio,`${s.nombre} · ${s.duracion} min`]),item.idServicio)+field("Fecha","fecha",item.fecha,"date",'min="1000-01-01"')+field("Hora","hora",item.hora,"time",'step="1"');
+        const extra=id?'<div class="field full"><p class="form-help">Al guardar, el servidor comprueba el solapamiento excluyendo esta cita.</p></div>':'<div class="field full"><button type="button" id="checkAvailability" class="btn btn-secondary">Consultar disponibilidad</button><p class="availability-result" id="availabilityResult" role="status"></p><p class="form-help">La consulta comprueba conflictos con otras citas; no representa un horario laboral.</p></div>';
+        const build=fd=>({idCliente:Number(fd.get("idCliente")),idBarbero:Number(fd.get("idBarbero")),idServicio:Number(fd.get("idServicio")),fecha:val(fd,"fecha"),hora:time(val(fd,"hora")),...(id?{estado:"PROGRAMADA"}:{})});
+        modal(id?"Reprogramar cita":"Registrar cita",fields,fd=>api("citas"+(id?`/${id}`:""),id?"PUT":"POST",build(fd)),extra);
+        const check = $("#checkAvailability");
+        if (check) {
+            const f = $("#editForm"), output = $("#availabilityResult");
+            let revision = 0;
+            f.addEventListener("input", () => { revision++; output.textContent = ""; });
+            check.addEventListener("click", async () => {
+                if (busy || !f.reportValidity()) return;
+                const b = build(new FormData(f)), current = revision;
+                const params = new URLSearchParams({idBarbero:b.idBarbero,idServicio:b.idServicio,fecha:b.fecha,hora:b.hora});
+                check.disabled = true; output.textContent = "Consultando…";
+                try {
+                    const r = await api("citas/disponibilidad?" + params);
+                    if (current === revision && f.isConnected) output.textContent = r.disponible
+                        ? `Disponible según la agenda (${r.duracion} min).` : "Horario ocupado. Selecciona otra hora.";
+                } catch (e) { if (current === revision && f.isConnected) output.textContent = e.message; }
+                finally { check.disabled = false; }
+            });
         }
     }
-
-    document.addEventListener("click", event => {
-        const nav = event.target.closest("[data-view]");
-        if (nav) { event.preventDefault(); goTo(nav.dataset.view); return; }
-        const navigate = event.target.closest("[data-navigate]");
-        if (navigate) { goTo(navigate.dataset.navigate); return; }
-        const actionElement = event.target.closest("[data-action]");
-        if (actionElement) { event.preventDefault(); handleAction(actionElement.dataset.action, actionElement.dataset.id); }
-    });
-    $("#closeModal").addEventListener("click", modalClose);
-    $("#modalBackdrop").addEventListener("click", event => { if (event.target === $("#modalBackdrop")) modalClose(); });
-    document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("#modalBackdrop").hidden) modalClose(); });
-    $("#mobileMenu").addEventListener("click", () => {
-        const open = $("#sidebar").classList.toggle("open");
-        $("#mobileMenu").setAttribute("aria-expanded", String(open));
-    });
-    $("#todayLabel").textContent = today.toLocaleDateString("es-CO", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
-    const initialView = window.location.hash.replace("#", "");
-    if (["inicio", "citas", "clientes", "barberos", "servicios", "historial"].includes(initialView)) currentView = initialView;
-    render();
+    function userForm(){
+        if(!admin())return;
+        modal("Registrar usuario",field("Usuario","usuario","","text",'maxlength="50" autocomplete="off"')+field("Contraseña","contrasena","","password",'minlength="15" maxlength="128" autocomplete="new-password"')+select("Rol","rol",[["BARBERO","BARBERO"],["ADMIN","ADMIN"]],"BARBERO")+select("Barbero asociado","idBarbero",data.barberos.map(b=>[b.idBarbero,b.nombre])),fd=>api("auth/registro","POST",{usuario:val(fd,"usuario"),contrasena:String(fd.get("contrasena")),rol:val(fd,"rol"),idBarbero:val(fd,"rol")==="ADMIN"?null:Number(fd.get("idBarbero"))}));
+        const role=$("#rol"), barber=$("#idBarbero");const update=()=>{barber.closest(".field").hidden=role.value==="ADMIN";barber.disabled=role.value==="ADMIN";};role.addEventListener("change",update);update();
+    }
+    async function mutate(path,method,body,confirmation){
+        if(busy||!session||!window.confirm(confirmation))return;busy=true;
+        try{const r=await api(path,method,body);showToast(r?.mensaje||"Operación realizada correctamente.");await refreshAfterWrite();}catch(e){if(session)showToast(e.message);}finally{busy=false;}
+    }
+    function handle(type,id){
+        if(type==="close-modal"){if(!busy)closeModal();return;}if(!session||busy)return;
+        if(type==="refresh")return navigate(view);
+        if(type==="new-usuario")return userForm();
+        const [op,entity]=type.split("-");const group={cliente:"clientes",barbero:"barberos",servicio:"servicios",cita:"citas"}[entity];if(!group)return;
+        if(op==="new"||op==="edit")return entity==="cita"?appointmentForm(op==="edit"?id:null):catalogForm(group,op==="edit"?id:null);
+        if(op==="delete"&&admin())return mutate(`${group}/${id}`,"DELETE",undefined,"¿Eliminar definitivamente este registro? Esta acción no se puede deshacer.");
+        if(entity==="cita"){const a=find("citas",id);if(!a||a.estado!=="PROGRAMADA")return;
+            if(op==="cancel")return mutate(`citas/${id}/cancelar`,"PATCH",undefined,"¿Cancelar esta cita y liberar el horario?");
+            if(op==="complete")return mutate(`citas/${id}`,"PUT",{...citaBody(a),estado:"REALIZADA"},"¿Marcar la cita como realizada?");}
+    }
+    document.addEventListener("click",e=>{const nav=e.target.closest("[data-view],[data-navigate]");if(nav){e.preventDefault();navigate(nav.dataset.view||nav.dataset.navigate);return;}const el=e.target.closest("[data-action]");if(el){e.preventDefault();handle(el.dataset.action,el.dataset.id);}});
+    $("#closeModal").addEventListener("click",()=>{if(!busy)closeModal();});$("#modalBackdrop").addEventListener("click",e=>{if(e.target===$("#modalBackdrop")&&!busy)closeModal();});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!busy)closeModal();});
+    $("#mobileMenu").addEventListener("click",()=>{$("#mobileMenu").setAttribute("aria-expanded",String($("#sidebar").classList.toggle("open")));});
+    $("#todayLabel").textContent=new Date().toLocaleDateString("es-CO",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+    $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const btn=e.currentTarget.querySelector("button");btn.disabled=true;$("#loginMessage").textContent="Validando credenciales…";try{await enter(await api("auth/login","POST",{usuario:$("#loginUser").value.trim(),contrasena:$("#loginPassword").value},{login:true}));}catch(err){$("#loginMessage").textContent=err.message;$("#loginPassword").value="";}finally{btn.disabled=false;}});
+    $("#logoutButton").addEventListener("click",async()=>{if(busy||!session)return;busy=true;try{await api("auth/logout","POST");showLogin("Sesión cerrada correctamente.");location.hash="inicio";}catch(e){if(session)showToast("No se pudo cerrar la sesión: "+e.message);}finally{busy=false;}});
+    window.addEventListener("hashchange",()=>{const next=location.hash.slice(1);if(session&&next!==view&&!busy)navigate(next);});
+    // Al recargar se verifica la sesión real en el servidor; no se almacenan credenciales localmente.
+    (async()=>{$("#loginForm button").disabled=true;try{await enter(await api("auth/sesion","GET",undefined,{sessionCheck:true}));}catch(e){showLogin(e.status===401?"":e.message);}finally{$("#loginForm button").disabled=false;}})();
 })();

@@ -190,3 +190,19 @@ tbody tr:hover { background: #fbfcfd; }
     h1 { font-size: 23px; }
     .avatar { width: 31px; height: 31px; }
 }
+
+/* Integración de autenticación y API REST */
+[hidden] { display: none !important; }
+.login-screen { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--navy); }
+.login-card { width: min(100%, 420px); background: var(--surface); border-radius: 14px; padding: 32px; box-shadow: 0 18px 50px #0003; }
+.login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+.login-brand strong { font-size: 21px; }
+.login-form { display: grid; gap: 16px; margin-top: 24px; }
+.login-form .btn { justify-content: center; width: 100%; }
+.form-message { color: var(--red); min-height: 1.5em; overflow-wrap: anywhere; }
+.modal .form-message { margin: 0 24px 12px; }
+.session-label { min-width: 0; overflow-wrap: anywhere; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+.app-notice { padding: 15px; background: #fff; border: 1px solid var(--border); border-radius: 9px; margin-bottom: 16px; }
+.availability-result { min-height: 1.5em; font-size: 12px; }
+@media (max-width: 720px) { .topbar { gap: 8px; } .topbar-right { gap: 6px; } .breadcrumb > span { display: none; } .login-card { padding: 24px; } }

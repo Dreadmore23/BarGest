@@ -9,7 +9,21 @@
     <script src="js/app.js" defer></script>
 </head>
 <body>
-    <div class="app">
+    <section id="loginScreen" class="login-screen" aria-labelledby="loginTitle">
+        <div class="login-card">
+            <div class="login-brand"><span class="logo-icon">BG</span><div><strong>BarberGest</strong><p class="muted">Gestión de barbería</p></div></div>
+            <p class="eyebrow">ACCESO AL SISTEMA</p><h1 id="loginTitle">Iniciar sesión</h1>
+            <p class="muted">Ingresa con tu cuenta de administrador o barbero.</p>
+            <form id="loginForm" class="login-form">
+                <div class="field"><label for="loginUser">Usuario</label><input id="loginUser" name="usuario" required maxlength="50" autocomplete="username"></div>
+                <div class="field"><label for="loginPassword">Contraseña</label><input id="loginPassword" name="contrasena" type="password" required maxlength="128" autocomplete="current-password"></div>
+                <button class="btn btn-primary" type="submit">Ingresar</button>
+                <p id="loginMessage" class="form-message" role="status" aria-live="polite">Comprobando sesión…</p>
+            </form>
+            <noscript>Debes habilitar JavaScript para utilizar BarberGest.</noscript>
+        </div>
+    </section>
+    <div class="app" id="appShell" hidden>
         <aside class="sidebar" id="sidebar">
             <a href="#inicio" class="logo" aria-label="BarberGest, ir al inicio">
                 <span class="logo-icon" aria-hidden="true">BG</span>
@@ -24,11 +38,12 @@
                 <a href="#barberos" class="menu-item" data-view="barberos"><span class="nav-icon">✂</span>Barberos</a>
                 <a href="#servicios" class="menu-item" data-view="servicios"><span class="nav-icon">◈</span>Servicios</a>
                 <a href="#historial" class="menu-item" data-view="historial"><span class="nav-icon">◷</span>Historial</a>
+                <a href="#usuarios" class="menu-item" data-view="usuarios" id="usersNav" hidden><span class="nav-icon">♙</span>Usuarios</a>
             </nav>
 
             <div class="sidebar-footer">
                 <div class="avatar avatar-dark">BG</div>
-                <div><strong>Administración</strong><small>Panel de barbería</small></div>
+                <div class="session-label"><strong id="sessionUser"></strong><small id="sessionRole"></small></div>
             </div>
         </aside>
 
@@ -38,33 +53,12 @@
                 <div class="breadcrumb"><span>BarberGest</span><span class="breadcrumb-sep">/</span><strong id="pageTitle">Inicio</strong></div>
                 <div class="topbar-right">
                     <span class="today-label" id="todayLabel"></span>
-                    <span class="avatar">BG</span>
+                    <button class="btn btn-secondary btn-small" id="logoutButton" type="button">Salir</button>
                 </div>
             </header>
 
             <div id="appView" class="page-content" tabindex="-1">
-                <section class="welcome">
-                    <div>
-                        <p class="eyebrow">PANEL DE CONTROL</p>
-                        <h1>¡Bienvenido a BarberGest!</h1>
-                        <p class="muted">Organiza las citas y mantén la información de tu barbería en un solo lugar.</p>
-                    </div>
-                    <button class="btn btn-primary" data-action="new-appointment"><span aria-hidden="true">＋</span> Nueva cita</button>
-                </section>
-                <section class="stats-grid" aria-label="Resumen de la barbería">
-                    <article class="stat-card"><div class="stat-top"><span class="stat-label">Citas de hoy</span><span class="stat-icon purple">▦</span></div><strong id="statToday">0</strong><span class="stat-foot">Citas programadas para hoy</span></article>
-                    <article class="stat-card"><div class="stat-top"><span class="stat-label">Clientes registrados</span><span class="stat-icon blue">♙</span></div><strong id="statClients">0</strong><span class="stat-foot">Clientes en el registro</span></article>
-                    <article class="stat-card"><div class="stat-top"><span class="stat-label">Barberos</span><span class="stat-icon orange">✂</span></div><strong id="statBarbers">0</strong><span class="stat-foot">Profesionales registrados</span></article>
-                    <article class="stat-card"><div class="stat-top"><span class="stat-label">Servicios</span><span class="stat-icon green">◈</span></div><strong id="statServices">0</strong><span class="stat-foot">Servicios disponibles</span></article>
-                </section>
-                <section class="panel">
-                    <div class="panel-heading">
-                        <div><h2>Próximas citas</h2><p class="muted">Agenda pendiente y programada.</p></div>
-                        <button class="btn btn-secondary btn-small" data-navigate="citas">Ver todas <span aria-hidden="true">→</span></button>
-                    </div>
-                    <div id="dashboardAppointments" class="table-wrap"></div>
-                </section>
-                <p class="demo-note"><span aria-hidden="true">ⓘ</span> Esta versión es una interfaz demostrativa. Los datos se guardan en el almacenamiento local de este navegador.</p>
+                <p class="muted">Cargando información…</p>
             </div>
         </main>
     </div>
@@ -76,6 +70,5 @@
         </section>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <!-- Prueba de control de versiones Git -->
 </body>
 </html>

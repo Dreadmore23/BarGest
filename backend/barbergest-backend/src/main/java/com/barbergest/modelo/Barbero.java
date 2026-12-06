@@ -1,4 +1,4 @@
-package com.barbergest;
+package com.barbergest.modelo;
 
 //Modelo que representa los datos de un barbero.
 

@@ -1,4 +1,4 @@
-package com.barbergest;
+package com.barbergest.modelo;
 
 import java.math.BigDecimal;
 

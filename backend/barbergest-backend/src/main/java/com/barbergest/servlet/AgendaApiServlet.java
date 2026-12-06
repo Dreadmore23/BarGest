@@ -1,11 +1,11 @@
 package com.barbergest.servlet;
 
-import com.barbergest.CitaDAO;
+import com.barbergest.dao.CitaDAO;
+import com.barbergest.seguridad.FiltroSeguridad;
 
 import com.google.gson.Gson;
 
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -21,10 +21,13 @@ import java.util.Map;
     "/api/historial",
     "/api/citas/disponibilidad"
 })
-public class AgendaApiServlet extends HttpServlet {
+public class AgendaApiServlet extends ApiServletBase {
+
+    public AgendaApiServlet() {
+        super(new Gson());
+    }
 
     private final CitaDAO citaDAO = new CitaDAO();
-    private final Gson gson = new Gson();
 
     // GET - Consultas de historial y disponibilidad.
     @Override
@@ -32,9 +35,7 @@ public class AgendaApiServlet extends HttpServlet {
             HttpServletRequest request,
             HttpServletResponse response) throws IOException {
 
-        response.setCharacterEncoding("UTF-8");
-        response.setContentType("application/json");
-        response.setHeader("Cache-Control", "no-store");
+        prepararRespuesta(response);
 
         try {
 
@@ -101,7 +102,7 @@ public class AgendaApiServlet extends HttpServlet {
 
         responderJSON(
             response, 200,
-            citaDAO.obtenerHistorial(idCliente, estado)
+            citaDAO.obtenerHistorial(idCliente, estado).stream().filter(c -> FiltroSeguridad.propietario(request)==null || FiltroSeguridad.propietario(request)==c.getIdBarbero()).toList()
         );
     }
 
@@ -113,6 +114,9 @@ public class AgendaApiServlet extends HttpServlet {
         int idBarbero = obtenerId(
             request.getParameter("idBarbero")
         );
+
+        Integer propietario=FiltroSeguridad.propietario(request);
+        if (propietario != null && propietario != idBarbero) { responderMensaje(response,403,"Permisos insuficientes"); return; }
 
         int idServicio = obtenerId(
             request.getParameter("idServicio")
@@ -192,26 +196,4 @@ public class AgendaApiServlet extends HttpServlet {
         return id;
     }
 
-    // Devuelve una respuesta JSON.
-    private void responderJSON(
-            HttpServletResponse response,
-            int codigo,
-            Object datos) throws IOException {
-
-        response.setStatus(codigo);
-        response.getWriter().write(gson.toJson(datos));
-    }
-
-    // Devuelve mensajes de respuesta.
-    private void responderMensaje(
-            HttpServletResponse response,
-            int codigo,
-            String mensaje) throws IOException {
-
-        responderJSON(
-            response,
-            codigo,
-            Map.of("mensaje", mensaje)
-        );
-    }
 }

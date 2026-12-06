@@ -50,14 +50,6 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- API JSP para Tomcat 10.1 -->
-        <dependency>
-            <groupId>jakarta.servlet.jsp</groupId>
-            <artifactId>jakarta.servlet.jsp-api</artifactId>
-            <version>3.1.1</version>
-            <scope>provided</scope>
-        </dependency>
-
         <!-- Pruebas unitarias -->
         <dependency>
             <groupId>junit</groupId>

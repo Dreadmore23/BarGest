@@ -1,5 +1,5 @@
 
-package com.barbergest;
+package com.barbergest.modelo;
 
 public class Cliente {
 

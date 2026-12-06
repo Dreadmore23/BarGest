@@ -1,4 +1,4 @@
-package com.barbergest;
+package com.barbergest.seguridad;
 
 import java.security.SecureRandom;
 import java.security.MessageDigest;

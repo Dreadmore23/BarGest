@@ -1,4 +1,7 @@
-package com.barbergest;
+package com.barbergest.dao;
+
+import com.barbergest.config.ConexionBD;
+import com.barbergest.modelo.Cita;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -186,6 +189,15 @@ public class CitaDAO {
         }
     }
 
+    // Comprueba pertenencia bajo bloqueo de fila en la misma transaccion.
+    private void comprobarPropietario(int id, Integer propietario) {
+        if (propietario == null) return;
+        List<Integer> ids = jdbcTemplate.queryForList(
+            "SELECT id_barbero FROM cita WHERE id_cita = ? FOR UPDATE", Integer.class, id);
+        if (!ids.isEmpty() && !propietario.equals(ids.get(0))) throw new AccesoDenegadoException();
+    }
+    public static class AccesoDenegadoException extends RuntimeException {}
+
     // API - Registrar una cita mediante una transaccion.
     public void registrarCitaAPI(
             int idCliente,
@@ -229,13 +241,15 @@ public class CitaDAO {
             int idServicio,
             String fecha,
             String hora,
-            String estado) {
+            String estado, Integer propietario) {
 
         return transaccion.execute(status -> {
+            if (propietario != null && propietario != idBarbero) throw new AccesoDenegadoException();
 
             bloquearBarbero(idBarbero);
             bloquearServicio(idServicio);
 
+            comprobarPropietario(idCita, propietario);
             List<String> estados = jdbcTemplate.queryForList(
                 "SELECT estado FROM cita "
                     + "WHERE id_cita = ? FOR UPDATE",
@@ -273,11 +287,11 @@ public class CitaDAO {
     }
 
     // API - Cancelar una cita.
-    public boolean cancelarCitaAPI(int id) {
-
-        return jdbcTemplate.update(
-            "CALL cancelar_cita(?)", id
-        ) > 0;
+    public boolean cancelarCitaAPI(int id, Integer propietario) {
+        return Boolean.TRUE.equals(transaccion.execute(status -> {
+            comprobarPropietario(id, propietario);
+            return jdbcTemplate.update("CALL cancelar_cita(?)", id) > 0;
+        }));
     }
 
     // API - Eliminar una cita.
@@ -286,71 +300,5 @@ public class CitaDAO {
         return jdbcTemplate.update(
             "CALL eliminar_cita(?)", id
         ) > 0;
-    }
-
-    // Metodos de compatibilidad para App.java.
-
-    public void listarCitas() {
-
-        System.out.println("=== LISTA DE CITAS ===");
-
-        for (Cita cita : obtenerCitas()) {
-
-            System.out.println(
-                "ID: " + cita.getIdCita()
-                + " | Cliente: " + cita.getCliente()
-                + " | Barbero: " + cita.getBarbero()
-                + " | Servicio: " + cita.getServicio()
-                + " | Fecha: " + cita.getFecha()
-                + " | Hora: " + cita.getHora()
-                + " | Estado: " + cita.getEstado()
-            );
-        }
-    }
-
-    public void registrarCita(
-            int idCliente, int idBarbero,
-            int idServicio, String fecha, String hora) {
-
-        registrarCitaAPI(
-            idCliente, idBarbero,
-            idServicio, fecha, hora
-        );
-
-        System.out.println("Cita registrada correctamente.");
-    }
-
-    public void actualizarCita(
-            int idCita, int idCliente,
-            int idBarbero, int idServicio,
-            String fecha, String hora, String estado) {
-
-        int filas = actualizarCitaAPI(
-            idCita, idCliente, idBarbero,
-            idServicio, fecha, hora, estado
-        );
-
-        System.out.println(
-            filas > 0 ? "Cita actualizada."
-                      : "Sin filas afectadas."
-        );
-    }
-
-    public void cancelarCita(int id) {
-
-        System.out.println(
-            cancelarCitaAPI(id)
-                ? "Cita cancelada."
-                : "No se pudo cancelar."
-        );
-    }
-
-    public void eliminarCita(int id) {
-
-        System.out.println(
-            eliminarCitaAPI(id)
-                ? "Cita eliminada."
-                : "No se pudo eliminar."
-        );
     }
 }
